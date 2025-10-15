@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB vs. SQL: A Data Model Comparison</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; margin-bottom: 30px; text-align: center; }
+        h2 { color: #34495e; margin-top: 25px; }
+        .comparison-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .comparison-table th, .comparison-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .comparison-table th { background-color: #3498db; color: white; font-weight: bold; width: 20%; }
+        .mongodb-col { background-color: #ecf0f1; width: 40%; }
+        .sql-col { background-color: #ecf0f1; width: 40%; }
+        .code-block { background-color: #282c34; color: #fff; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: monospace; font-size: 0.9em; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>Working with Data: MongoDB (NoSQL) vs. SQL (Relational)</h1>
+
+    <p>The differences between MongoDB and SQL stem from their fundamental data models. MongoDB is **document-based** and flexible, while SQL is **table-based** and rigid.</p>
+
+    <h2>1. Data Model and Schema</h2>
+    <table class="comparison-table">
+        <tr>
+            <th>Feature</th>
+            <th>MongoDB (Document Database)</th>
+            <th>SQL (Relational Database)</th>
+        </tr>
+        <tr>
+            <th>Data Structure</th>
+            <td class="mongodb-col">Stores data in **BSON** (Binary JSON) **Documents** organized into **Collections**.</td>
+            <td class="sql-col">Stores data in **Rows** and **Columns** organized into **Tables**.</td>
+        </tr>
+        <tr>
+            <th>Schema</th>
+            <td class="mongodb-col">**Flexible/Dynamic Schema.** Documents in a collection don't need the same fields. Schema can evolve easily.</td>
+            <td class="sql-col">**Rigid/Fixed Schema.** Structure must be defined upfront (<code>CREATE TABLE</code>). Changes require formal migration.</td>
+        </tr>
+        <tr>
+            <th>Relationships</th>
+            <td class="mongodb-col">Handled by **Embedding** (data placed inside a single document) or **Manual References** (storing the related document's <code>_id</code>).</td>
+            <td class="sql-col">Handled by **Foreign Keys**, with data combined at query time using **<code>JOIN</code>** operations.</td>
+        </tr>
+    </table>
+
+    <h2>2. Querying and Data Manipulation</h2>
+    <p>The language used to interact with the data reflects the underlying structure.</p>
+    <table class="comparison-table">
+        <tr>
+            <th>Operation</th>
+            <th>MongoDB Query Language (MQL)</th>
+            <th>Structured Query Language (SQL)</th>
+        </tr>
+        <tr>
+            <th>Language Style</th>
+            <td class="mongodb-col">Uses **JSON-like query objects** and chainable functions.</td>
+            <td class="sql-col">Uses **Declarative Keywords** (SELECT, INSERT, UPDATE, etc.).</td>
+        </tr>
+        <tr>
+            <th>Example Read</th>
+            <td class="mongodb-col">Find active users over 30:
+                <div class="code-block">db.users.find({ status: "active", age: { $gt: 30 } })</div>
+            </td>
+            <td class="sql-col">Select active users over 30:
+                <div class="code-block">SELECT * FROM users WHERE status = 'active' AND age > 30;</div>
+            </td>
+        </tr>
+        <tr>
+            <th>Combining Data</th>
+            <td class="mongodb-col">Uses the **Aggregation Pipeline** (e.g., <code>$lookup</code> stage for join-like behavior).</td>
+            <td class="sql-col">Uses the **<code>JOIN</code>** clause (e.g., <code>INNER JOIN</code>, <code>LEFT JOIN</code>).</td>
+        </tr>
+        <tr>
+            <th>Updating Data</th>
+            <td class="mongodb-col">Uses specific update operators (e.g., <code>$set</code>, <code>$push</code>) to target fields within a document.</td>
+            <td class="sql-col">Uses the **<code>UPDATE</code>** statement to set column values across rows.</td>
+        </tr>
+    </table>
+
+    <h2>3. Scalability and Transactions</h2>
+    <p>How the databases handle growth and data integrity also differs significantly.</p>
+    <table class="comparison-table">
+        <tr>
+            <th>Feature</th>
+            <th>MongoDB</th>
+            <th>SQL</th>
+        </tr>
+        <tr>
+            <th>Scaling Model</th>
+            <td class="mongodb-col">**Horizontal Scalability (Sharding).** Distributes data across many servers/clusters for high throughput.</td>
+            <td class="sql-col">Typically **Vertical Scalability.** Scales by increasing the power of a single server.</td>
+        </tr>
+        <tr>
+            <th>Transactions</th>
+            <td class="mongodb-col">Supports **Multi-document ACID Transactions** (introduced in later versions).</td>
+            <td class="sql-col">Supports **ACID Transactions** (Atomicity, Consistency, Isolation, Durability) as a core feature.</td>
+        </tr>
+        <tr>
+            <th>Performance Goal</th>
+            <td class="mongodb-col">Often optimized for **fast reads** by embedding data, reducing the need for joins.</td>
+            <td class="sql-col">Optimized for **data integrity** and complex analytical queries via normalization.</td>
+        </tr>
+    </table>
+
+</body>
+</html>

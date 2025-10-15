@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Dev Setup in VS Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .step-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+        .step-content.open {
+            /* A large value to allow the content to expand naturally */
+            max-height: 500px; 
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-6">
+
+    <div class="max-w-3xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-center text-blue-700 mb-4">
+            Setting Up React Dev Environment (VS Code)
+        </h1>
+        <p class="text-center text-gray-600 mb-8">
+            Interactive guide to install tools and create your first React project.
+        </p>
+
+        <div id="setup-steps" class="space-y-4">
+            
+            <div class="step-card bg-white rounded-xl shadow-lg border-l-4 border-blue-500">
+                <div class="step-header p-5 flex justify-between items-center cursor-pointer hover:bg-gray-100 transition duration-150" onclick="toggleStep(this)">
+                    <h2 class="text-xl font-semibold text-gray-800">1. Install Node.js (and npm)</h2>
+                    <span class="text-blue-500 font-bold text-2xl">+</span>
+                </div>
+                <div class="step-content p-5 bg-blue-50 text-gray-700">
+                    <p class="mb-3">React projects require **Node.js** to run, build, and manage packages via **npm** (Node Package Manager) or **Yarn**.</p>
+                    <ul class="list-disc list-inside space-y-1 ml-4">
+                        <li>**Action:** Download the recommended installer from <a href="https://nodejs.org/" target="_blank" class="text-blue-600 hover:underline">nodejs.org</a>.</li>
+                        <li>**Verification:** Open your terminal/command prompt and run:
+                            <pre class="bg-gray-200 p-2 rounded text-sm mt-1"><code>node -v</code></pre>
+                            <pre class="bg-gray-200 p-2 rounded text-sm mt-1"><code>npm -v</code></pre>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step-card bg-white rounded-xl shadow-lg border-l-4 border-blue-500">
+                <div class="step-header p-5 flex justify-between items-center cursor-pointer hover:bg-gray-100 transition duration-150" onclick="toggleStep(this)">
+                    <h2 class="text-xl font-semibold text-gray-800">2. Install Essential VS Code Extensions</h2>
+                    <span class="text-blue-500 font-bold text-2xl">+</span>
+                </div>
+                <div class="step-content p-5 bg-blue-50 text-gray-700">
+                    <p class="mb-3">Extensions boost productivity with syntax highlighting and code snippets:</p>
+                    <ul class="list-disc list-inside space-y-1 ml-4">
+                        <li>**ES7+ React/Redux/React-Native snippets:** Provides JSX/Hook snippets.</li>
+                        <li>**Prettier - Code formatter:** Ensures consistent code style.</li>
+                        <li>**Tailwind CSS IntelliSense (Optional):** Helps with Tailwind class name suggestions and syntax.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step-card bg-white rounded-xl shadow-lg border-l-4 border-blue-500">
+                <div class="step-header p-5 flex justify-between items-center cursor-pointer hover:bg-gray-100 transition duration-150" onclick="toggleStep(this)">
+                    <h2 class="text-xl font-semibold text-gray-800">3. Create the React Project (with Vite)</h2>
+                    <span class="text-blue-500 font-bold text-2xl">+</span>
+                </div>
+                <div class="step-content p-5 bg-blue-50 text-gray-700">
+                    <p class="mb-3">We use **Vite** for a faster, modern setup instead of the deprecated Create React App (CRA):</p>
+                    <div class="mb-3">
+                        <p class="font-medium">Run this command in your terminal:</p>
+                        <pre class="bg-gray-800 text-white p-3 rounded-lg text-sm overflow-x-auto"><code>npm create vite@latest my-react-app -- --template react</code></pre>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 ml-4">
+                        <li>This command creates a new folder named `my-react-app`.</li>
+                        <li>**Vite** asks for project name, framework (**React**), and variant (**JavaScript** or **TypeScript**).</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="step-card bg-white rounded-xl shadow-lg border-l-4 border-blue-500">
+                <div class="step-header p-5 flex justify-between items-center cursor-pointer hover:bg-gray-100 transition duration-150" onclick="toggleStep(this)">
+                    <h2 class="text-xl font-semibold text-gray-800">4. Run the Project in VS Code</h2>
+                    <span class="text-blue-500 font-bold text-2xl">+</span>
+                </div>
+                <div class="step-content p-5 bg-blue-50 text-gray-700">
+                    <p class="mb-3">Open your new project folder in VS Code, install dependencies, and start the development server:</p>
+                    <div class="mb-3">
+                        <p class="font-medium">VS Code Terminal Commands:</p>
+                        <pre class="bg-gray-800 text-white p-3 rounded-lg text-sm overflow-x-auto"><code>cd my-react-app
+npm install
+npm run dev</code></pre>
+                    </div>
+                    <p>The project will start, typically visible at `http://localhost:5173`. You can now begin coding!</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        /**
+         * JavaScript for handling the accordion (toggle visibility) of each step.
+         * @param {HTMLElement} header The clicked header element.
+         */
+        function toggleStep(header) {
+            const stepCard = header.closest('.step-card');
+            const content = stepCard.querySelector('.step-content');
+            const sign = header.querySelector('span');
+            
+            // Close all other open steps
+            document.querySelectorAll('.step-content.open').forEach(openContent => {
+                if (openContent !== content) {
+                    openContent.classList.remove('open');
+                    openContent.previousElementSibling.querySelector('span').textContent = '+';
+                }
+            });
+
+            // Toggle the clicked step
+            content.classList.toggle('open');
+            sign.textContent = content.classList.contains('open') ? '−' : '+';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MERN Stack & Next.js </title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* * --- APP CSS STYLES ---
+         */
+
+        body {
+            margin: 0;
+            background-color: #f4f7f9;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding-top: 20px;
+        }
+
+        /* --- Card Styles --- */
+
+        .card-item {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            text-align: left;
+            user-select: none;
+            text-decoration: none; /* Crucial: Remove underline if using <a> tag wrapper */
+            color: inherit; /* Inherit text color if using <a> tag wrapper */
+        }
+
+        .card-item:hover {
+            transform: translateY(-8px); 
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-item:focus {
+            outline: 3px solid #007bff; 
+            outline-offset: 4px;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            line-height: 1;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            color: #34495e;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 1rem;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // 
+        // --- REACT JAVASCRIPT / JSX CODE ---
+        // 
+
+        // 1. Data for the technologies
+        const TECH_CARDS = [
+            { 
+                id: 1, 
+                title: "React.js", 
+                description: "A JavaScript library for building dynamic, single-page user interfaces. It's the 'View' layer.", 
+                icon: "⚛️",
+                // Simulate a relative URL or a real web page URL
+                url: "1.reactjs/React Study Homepage.html"
+            },
+            { 
+                id: 2, 
+                title: "Node.js", 
+                description: "A JavaScript runtime environment that allows you to build fast and scalable backend services.",
+                icon: "🟢",
+                url: "2.nodejs/homepage.html"
+            },
+            { 
+                id: 3, 
+                title: "Next.js", 
+                description: "A powerful React framework for server-side rendering, static sites, and production-ready applications.",
+                icon: "➡️",
+                url: "3.nextjs/homepage.html"
+            },
+            { 
+                id: 4, 
+                title: "MongoDB", 
+                description: "A document database (NoSQL) for high-volume data storage, used for the data layer of the app.",
+                icon: "🌿",
+                url: "15.database/homepage.html"
+            },
+        ];
+
+        // 2. Card Component
+        const Card = ({ title, description, url, onClick, icon }) => {
+            return (
+                <div 
+                    className="card-item" 
+                    onClick={() => onClick(url)} 
+                    tabIndex="0" 
+                    role="link"
+                    aria-label={`Visit the official website for ${title}`}
+                >
+                    <div className="card-icon">{icon}</div>
+                    <h3 className="card-title">{title}</h3>
+                    <p className="card-description">{description}</p>
+                </div>
+            );
+        };
+
+        // 3. Main App Component
+        const App = () => {
+            // Function to handle the click event and navigate
+            const handleCardClick = (url) => {
+                // In a real application, you'd use React Router or Next.js Link/router.push().
+                // For this single-page HTML demo, we use vanilla navigation:
+                window.location.href = url;
+            };
+
+            return (
+                <div className="app-container">
+                    <h1>MERN Stack & Next.js Technologies</h1>
+                    <h2>Click a card to visit its official documentation!</h2>
+                    <div className="cards-grid">
+                        {TECH_CARDS.map((tech) => (
+                            <Card
+                                key={tech.id}
+                                title={tech.title}
+                                description={tech.description}
+                                url={tech.url}
+                                onClick={handleCardClick} // Pass the navigation handler
+                                icon={tech.icon}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // 4. Render the App to the DOM
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+
+    </script>
+</body>
+</html>

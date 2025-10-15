@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logging, Debugging, and Testing in Node.js</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'debug-blue': '#4A90E2', 
+                        'test-red': '#E24A4A',
+                        'log-yellow': '#F5A623',
+                        'highlight-gray': '#E5E7EB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for code blocks */
+        .code-block {
+            background-color: #2D2D2D; /* Dark background for code */
+            color: #ccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .code-block code {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .section-heading {
+            border-left: 5px solid #68A063; 
+            padding-left: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-node-dark text-white p-6 shadow-2xl">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-extrabold tracking-tight">
+                Logging, Debugging, and Testing in Node.js
+            </h1>
+            <p class="text-sm opacity-90 mt-1">Tools and practices for building resilient applications.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+
+            <!-- Logging -->
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center">
+                <span class="p-2 mr-2 rounded-full bg-log-yellow/30 text-log-yellow">🔥</span> 1. Logging Best Practices
+            </h2>
+            
+            <p class="text-gray-700 mb-4">
+                While <code class="text-sm">console.log()</code> is fine for quick checks, production applications require structured and categorized logging to manage output effectively.
+            </p>
+
+            <div class="p-4 bg-log-yellow/10 border-l-4 border-log-yellow text-gray-800 rounded-lg font-medium mb-6">
+                <span class="font-bold">Recommendation:</span> Use professional logging libraries like **Winston** or **Pino**. They allow for log levels (e.g., info, warn, error) and structured output (JSON).
+            </div>
+
+            <h3 class="text-xl font-semibold mb-3 section-heading">Log Levels (Winston Example)</h3>
+            <p class="text-gray-700 mb-3">Logs are typically categorized by severity:</p>
+            <ul class="list-disc list-inside ml-4 mb-4 text-gray-700">
+                <li><code class="font-bold text-sm text-red-600">error</code>: Unrecoverable errors (e.g., database connection failed).</li>
+                <li><code class="font-bold text-sm text-yellow-600">warn</code>: Unexpected but not critical issues.</li>
+                <li><code class="font-bold text-sm text-blue-600">info</code>: General operational messages (e.g., server started).</li>
+                <li><code class="font-bold text-sm text-gray-600">debug</code>: Detailed information for troubleshooting.</li>
+            </ul>
+
+            <!-- Debugging -->
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800 flex items-center">
+                <span class="p-2 mr-2 rounded-full bg-debug-blue/30 text-debug-blue">🔍</span> 2. Debugging Node.js Applications
+            </h2>
+
+            <p class="text-gray-700 mb-4">
+                Node.js includes a powerful built-in debugging mechanism based on the V8 engine Inspector protocol. This is far more effective than just using `console.log`.
+            </p>
+
+            <h3 class="text-xl font-semibold mb-3 section-heading">Method 1: VS Code Integration (Recommended)</h3>
+            <p class="text-gray-700 mb-3">
+                VS Code has native support for debugging. You can set breakpoints directly in your code.
+            </p>
+            <pre class="code-block"><code>// 1. Open your file in VS Code.
+// 2. Click the gutter (left of line numbers) to set a red breakpoint dot.
+// 3. Go to the 'Run and Debug' view (Ctrl+Shift+D).
+// 4. Click 'Run and Debug'. VS Code automatically starts Node with the inspector.
+</code></pre>
+
+            <h3 class="text-xl font-semibold mb-3 section-heading">Method 2: Using the Inspector</h3>
+            <p class="text-gray-700 mb-3">
+                You can start your Node script with the inspector flag and attach a browser (like Chrome DevTools) to debug.
+            </p>
+            <pre class="code-block"><code># Start your script in debug mode
+node --inspect your_app.js
+
+# Output in console will provide a URL to open in Chrome:
+# 'Debugger listening on ws://127.0.0.1:9229/...'
+</code></pre>
+
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800 flex items-center">
+                <span class="p-2 mr-2 rounded-full bg-test-red/30 text-test-red">✅</span> 3. Automated Testing Fundamentals
+            </h2>
+
+            <p class="text-gray-700 mb-4">
+                Testing ensures code quality, prevents regressions, and validates that your application works as expected. The two main types are Unit Testing and Integration Testing.
+            </p>
+
+            <div class="mb-8 space-y-4">
+                <div class="p-4 bg-node-green/10 rounded-lg border-l-4 border-node-green">
+                    <h4 class="font-bold text-lg">Unit Testing</h4>
+                    <p class="text-gray-700">Tests individual, isolated functions or components (e.g., "Does my function correctly add two numbers?"). Tools: **Jest**, **Mocha**.</p>
+                </div>
+                <div class="p-4 bg-highlight-blue/10 rounded-lg border-l-4 border-highlight-blue">
+                    <h4 class="font-bold text-lg">Integration Testing</h4>
+                    <p class="text-gray-700">Tests how different parts work together (e.g., "Does my Express route successfully query the database and return the correct JSON?"). Tools: **Supertest** (with Jest/Mocha).</p>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-semibold mb-3 section-heading">Example: Simple Jest Test</h3>
+            <p class="text-gray-700 mb-3">
+                Jest is a popular, zero-configuration testing framework.
+            </p>
+
+            <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Code Example: `sum.test.js`</p>
+            <pre class="code-block"><code>// In sum.js
+function sum(a, b) {
+    return a + b;
+}
+module.exports = sum;
+
+
+// In sum.test.js (Requires the 'jest' NPM package)
+const sum = require('./sum');
+
+// Test suite for the sum function
+test('adds 1 + 2 to equal 3', () => {
+    // expect is the assertion library provided by Jest
+    expect(sum(1, 2)).toBe(3); 
+});
+
+test('handles negative numbers', () => {
+    expect(sum(-1, 5)).toBe(4);
+});
+</code></pre>
+
+            <!-- Conclusion -->
+            <div class="mt-8 p-4 bg-gray-50 border-t-2 border-gray-300 rounded-lg">
+                <p class="font-bold text-lg mb-1 text-gray-800">Summary and Next Steps:</p>
+                <p class="text-gray-700">
+                    Mastering these three areas is what separates a novice developer from a professional. Since we've repeatedly referenced external tools like Winston, Jest, and Mongoose, the most logical and final foundational topic is a dedicated reference to **NPM (Node Package Manager)**.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

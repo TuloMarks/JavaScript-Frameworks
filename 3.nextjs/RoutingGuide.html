@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Routing Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        .note {
+            background-color: #e0f7fa;
+            border-left: 5px solid #00bcd4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛣️ Next.js App Router: Routing Guide</h1>
+    <p>The Next.js App Router uses a **file-system based routing** mechanism. Your folder structure inside the <code>app</code> directory directly defines your application's routes.</p>
+
+    <h2>1. Defining Static Routes (Pages)</h2>
+    <p>To create a new route, create a **folder** inside the <code>app</code> directory and place a **<code>page.tsx</code>** file inside it. The folder defines the route segment, and <code>page.tsx</code> renders the content.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Folder Structure</th>
+                <th>URL Path</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>app/page.tsx</code></td>
+                <td><code>/</code></td>
+                <td>The **Home Page** of your application.</td>
+            </tr>
+            <tr>
+                <td><code>app/contact/page.tsx</code></td>
+                <td><code>/contact</code></td>
+                <td>A simple static route.</td>
+            </tr>
+            <tr>
+                <td><code>app/dashboard/settings/page.tsx</code></td>
+                <td><code>/dashboard/settings</code></td>
+                <td>A deeply nested route.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Layouts and Shared UI</h2>
+    <p>The **<code>layout.tsx</code>** file defines UI that is shared across multiple pages within a route segment. Layouts are **automatically nested**.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>File Name</th>
+                <th>Scope</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**app/layout.tsx**</td>
+                <td>Global</td>
+                <td>The **Root Layout**. Wraps the entire application and is mandatory (must contain <code>&lt;html&gt;</code> and <code>&lt;body&gt;</code>).</td>
+            </tr>
+            <tr>
+                <td>**[segment]/layout.tsx**</td>
+                <td>Segment-specific</td>
+                <td>A **Segment Layout**. Wraps all <code>page.tsx</code> files inside its folder and subfolders (e.g., used for a shared sidebar on all dashboard pages).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>3. Dynamic Routes (Parameters)</h2>
+    <p>To create routes that accept a dynamic parameter (like an ID), enclose the folder name in **square brackets <code>[ ]</code>**.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Folder Structure</th>
+                <th>Example URL</th>
+                <th>Access Parameter</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>app/products/[id]/page.tsx</code></td>
+                <td><code>/products/123</code></td>
+                <td>Access the ID using the <code>params</code> prop: <code>params.id</code></td>
+            </tr>
+            <tr>
+                <td><code>app/blog/[slug]/page.tsx</code></td>
+                <td><code>/blog/nextjs-routing-guide</code></td>
+                <td>Access the slug using <code>params.slug</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Code Example: Accessing Dynamic Parameter</h3>
+    <pre><code class="language-tsx">// app/products/[id]/page.tsx
+export default function ProductPage({ params }: { params: { id: string } }) {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Viewing Product ID: {params.id}&lt;/h1&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+    <h2>4. Navigation</h2>
+
+    <h3>Client-Side Navigation (The Recommended Way)</h3>
+    <p>Use the **<code>next/link</code>** component for all internal navigation. It handles automatic prefetching for better performance.</p>
+    <pre><code class="language-tsx">import Link from 'next/link';
+
+export default function Nav() {
+  return (
+    &lt;nav&gt;
+      &lt;Link href="/about" className="text-blue-500 hover:text-blue-700"&gt;
+        Go to About Page
+      &lt;/Link&gt;
+    &lt;/nav&gt;
+  );
+}</code></pre>
+
+    <h3>Programmatic Navigation</h3>
+    <p>If you need to navigate within an event handler (e.g., after form submission), use the **<code>useRouter</code>** hook. This must be used in a **Client Component** (marked with <code>'use client'</code> at the top of the file).</p>
+    <pre><code class="language-tsx">'use client'; // Required for useRouter
+
+import { useRouter } from 'next/navigation';
+
+export default function SubmitButton() {
+  const router = useRouter();
+
+  const handleClick = () => {
+    // Navigate programmatically
+    router.push('/dashboard'); 
+  };
+
+  return &lt;button onClick={handleClick}&gt;Login & Go to Dashboard&lt;/button&gt;;
+}</code></pre>
+
+    <div class="note">
+        <strong>Important:</strong> Special files like <code>layout.tsx</code>, <code>loading.tsx</code>, and <code>error.tsx</code> do **not** affect the URL route. Only a folder with a **<code>page.tsx</code>** file defines a publicly accessible route segment.
+    </div>
+
+</div>
+
+</body>
+</html>

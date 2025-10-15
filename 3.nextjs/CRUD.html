@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: CRUD Operations Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #28a745;
+            border-bottom: 3px solid #28a745;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #28a745;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .step {
+            margin-bottom: 20px;
+        }
+        .note {
+            background-color: #f8d7da;
+            border-left: 5px solid #721c24;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌱 Next.js App Router: CRUD Operations</h1>
+    <p>In the App Router, the modern approach to CRUD uses **Server Components** for Read operations and **Server Actions** for mutations (Create, Update, Delete), eliminating the need for separate API routes for simple mutations.</p>
+
+    <h2>Setup: Co-locating Server Actions</h2>
+    <p>It's best practice to define all mutation functions in a separate file (e.g., <code>app/actions.ts</code>) and mark them with <code>'use server';</code>. They handle database logic and cache invalidation.</p>
+    
+    <pre><code class="language-tsx">
+// app/actions.ts
+'use server';
+import { revalidatePath } from 'next/cache';
+import db from '@/lib/db'; // Placeholder for your secure database connection
+
+// --- The four main operations (C, R, U, D) are defined below ---
+
+// ... (Functions for Read, Update, Delete will go here)
+
+export async function createPost(formData: FormData) {
+  // Logic for C (Create)
+}
+    </code></pre>
+
+    <h2>1. READ (R) Operation</h2>
+    <div class="step">
+        <p>Read operations are performed directly in **Server Components** using the <code>async/await</code> pattern. This is secure and allows Next.js to cache the data efficiently.</p>
+        
+        <h3>Implementation Steps</h3>
+        <ol>
+            <li>Make the component (or a function within it) **<code>async</code>**.</li>
+            <li>Use the native **<code>fetch()</code>** API (or your database client) to retrieve data.</li>
+            <li>Next.js automatically handles caching and revalidation based on <code>fetch</code> options.</li>
+        </ol>
+
+        <h3>Code Example (Reading All Posts)</h3>
+        <pre><code class="language-tsx">
+// app/posts/page.tsx (Server Component)
+
+async function getPosts() {
+  // Securely access data on the server
+  const res = await fetch('https://api.example.com/posts', { cache: 'no-store' }); 
+  if (!res.ok) throw new Error('Failed to fetch posts');
+  return res.json();
+}
+
+export default async function PostsPage() {
+  const posts = await getPosts();
+  
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;All Posts&lt;/h1&gt;
+      {posts.map(post =&gt; (
+        &lt;div key={post.id}&gt;&lt;h2&gt;{post.title}&lt;/h2&gt;&lt;/div&gt;
+      ))}
+    &lt;/main&gt;
+  );
+}
+        </code></pre>
+    </div>
+
+    <h2>2. CREATE (C) Operation</h2>
+    <div class="step">
+        <p>Creation is handled by a **Server Action** attached directly to a <code>&lt;form&gt;</code> element. The action receives the form data and handles the mutation and cache update.</p>
+
+        <h3>Implementation Steps</h3>
+        <ol>
+            <li>Define the `async` function with **`'use server';`** that accepts `formData: FormData`.</li>
+            <li>Attach the function to the form using the **`action`** prop.</li>
+            <li>Call **`revalidatePath()`** after the database insertion to force the read components to refresh.</li>
+        </ol>
+
+        <h3>Code Example (Creating a New Post)</h3>
+        <pre><code class="language-tsx">
+// app/actions.ts (Create Action)
+'use server';
+import { revalidatePath } from 'next/cache';
+import db from '@/lib/db'; 
+
+export async function createPost(formData: FormData) {
+  const title = formData.get('title') as string;
+  const content = formData.get('content') as string;
+
+  // 1. Perform database insertion
+  await db.post.create({ data: { title, content } }); 
+
+  // 2. Invalidate the cache for the posts page
+  revalidatePath('/posts'); 
+}
+        </code></pre>
+        <pre><code class="language-tsx">
+// app/posts/create/page.tsx (Component using the action)
+import { createPost } from '@/app/actions';
+
+export default function CreatePostPage() {
+  return (
+    &lt;form action={createPost}&gt; {/* &lt;-- Attaches the Server Action */}
+      &lt;input type="text" name="title" required placeholder="Title" /&gt;
+      &lt;textarea name="content" required placeholder="Content" /&gt;
+      &lt;button type="submit"&gt;Create&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+        </code></pre>
+    </div>
+
+    <h2>3. UPDATE (U) Operation</h2>
+    <div class="step">
+        <p>Update follows the same pattern as Create, but the form will be pre-filled with the existing data (read operation), and the Server Action will perform a database update instead of an insert.</p>
+
+        <h3>Key Difference</h3>
+        <p>The form needs a **hidden input** or a field in the `formData` to identify the record being updated (e.g., the post ID).</p>
+
+        <h3>Code Example (Updating a Post)</h3>
+        <pre><code class="language-tsx">
+// app/actions.ts (Update Action)
+'use server';
+import { revalidatePath } from 'next/cache';
+import db from '@/lib/db'; 
+
+export async function updatePost(formData: FormData) {
+  const id = formData.get('id') as string;
+  const title = formData.get('title') as string;
+
+  // 1. Perform database update based on the ID
+  await db.post.update({
+    where: { id },
+    data: { title }
+  });
+
+  // 2. Revalidate both the list and the single post page
+  revalidatePath('/posts');
+  revalidatePath(`/posts/${id}`);
+}
+        </code></pre>
+    </div>
+
+    <h2>4. DELETE (D) Operation</h2>
+    <div class="step">
+        <p>Delete is the simplest mutation, requiring only the ID of the record to be removed. It is often triggered by a single button press.</p>
+
+        <h3>Implementation Details</h3>
+        <p>A delete button should be wrapped in a **`&lt;form&gt;`** that calls the delete Server Action.</p>
+
+        <h3>Code Example (Deleting a Post)</h3>
+        <pre><code class="language-tsx">
+// app/actions.ts (Delete Action)
+'use server';
+import { revalidatePath } from 'next/cache';
+import db from '@/lib/db'; 
+
+export async function deletePost(formData: FormData) {
+  const id = formData.get('id') as string;
+
+  // 1. Perform database deletion
+  await db.post.delete({ where: { id } });
+
+  // 2. Invalidate the list page cache
+  revalidatePath('/posts');
+}
+        </code></pre>
+        <pre><code class="language-tsx">
+// components/DeleteButton.tsx (Client or Server Component)
+import { deletePost } from '@/app/actions';
+
+export function DeleteButton({ postId }) {
+  // Use a form to wrap the button and pass the ID as a hidden field
+  return (
+    &lt;form action={deletePost}&gt;
+      &lt;input type="hidden" name="id" value={postId} /&gt;
+      &lt;button type="submit" className="text-red-500"&gt;Delete&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+        </code></pre>
+    </div>
+
+    <div class="note">
+        **Security Note:** All Server Actions run securely on the server. Always perform **authentication and authorization checks** inside your Server Action functions before executing any database mutation.
+    </div>
+
+</div>
+
+</body>
+</html>

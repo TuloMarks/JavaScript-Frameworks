@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Implementing Internal Pages</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        .note {
+            background-color: #d4edda;
+            border-left: 5px solid #155724;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📄 Next.js App Router: Implementing Internal Pages</h1>
+    <p>Internal pages are implemented using the **file-system convention** within the <code>app</code> directory. A folder defines a route segment, and the special file <code>page.tsx</code> renders the UI for that route.</p>
+
+    <h2>1. Static Pages (Simple Routes)</h2>
+    <p>These are straightforward routes that do not require URL parameters.</p>
+
+    <h3>Implementation:</h3>
+    <ol>
+        <li>Create a folder inside <code>app</code> (e.g., <code>about</code>).</li>
+        <li>Add the **<code>page.tsx</code>** file inside the folder.</li>
+    </ol>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Structure</th>
+                <th>URL Path</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>app/services/page.tsx</code></td>
+                <td><code>/services</code></td>
+            </tr>
+            <tr>
+                <td><code>app/dashboard/page.tsx</code></td>
+                <td><code>/dashboard</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Code Example (<code>app/about/page.tsx</code>)</h3>
+    <pre><code class="language-tsx">
+export default function AboutPage() {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Our Company History&lt;/h1&gt;
+      &lt;p&gt;Welcome to the about page!&lt;/p&gt;
+    &lt;/main&gt;
+  );
+}
+    </code></pre>
+
+    <h2>2. Dynamic Pages (Route Parameters)</h2>
+    <p>These pages render content based on a parameter (slug or ID) passed in the URL.</p>
+
+    <h3>Implementation:</h3>
+    <ol>
+        <li>Create a folder with its name in **square brackets `[ ]`** (e.g., <code>[id]</code>).</li>
+        <li>The component receives the parameter via the **`params`** prop.</li>
+    </ol>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Structure</th>
+                <th>Example URL</th>
+                <th>Component Access</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>app/blog/[slug]/page.tsx</code></td>
+                <td><code>/blog/nextjs-guide</code></td>
+                <td><code>params.slug</code></td>
+            </tr>
+            <tr>
+                <td><code>app/products/[id]/page.tsx</code></td>
+                <td><code>/products/101</code></td>
+                <td><code>params.id</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Code Example (<code>app/blog/[slug]/page.tsx</code>)</h3>
+    <pre><code class="language-tsx">
+interface PostPageProps {
+  params: { slug: string };
+}
+
+// Use an async Server Component to fetch the post data
+export default async function PostPage({ params }: PostPageProps) {
+  const postSlug = params.slug;
+
+  const res = await fetch(`https://api.example.com/posts/${postSlug}`);
+  const post = await res.json();
+
+  return (
+    &lt;article&gt;
+      &lt;h1&gt;{post.title}&lt;/h1&gt;
+      &lt;p&gt;Post Slug: {postSlug}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+    </code></pre>
+
+    <h2>3. Nested Pages (Shared Layouts)</h2>
+    <p>Used when a group of related pages needs a persistent UI element, like a sidebar or secondary navigation.</p>
+
+    <h3>Implementation:</h3>
+    <ol>
+        <li>Create a parent folder (e.g., <code>settings</code>).</li>
+        <li>Add a **<code>layout.tsx</code>** file to the parent folder to define the shared UI.</li>
+        <li>Add sub-folders with their own **<code>page.tsx</code>** for the nested routes.</li>
+    </ol>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Structure</th>
+                <th>URL Path</th>
+                <th>UI Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>app/settings/layout.tsx</code></td>
+                <td>N/A</td>
+                <td>Wraps all settings pages with a side menu.</td>
+            </tr>
+            <tr>
+                <td><code>app/settings/profile/page.tsx</code></td>
+                <td><code>/settings/profile</code></td>
+                <td>Unique content, wrapped by the layout.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Code Example (<code>app/settings/layout.tsx</code>)</h3>
+    <pre><code class="language-tsx">
+import Link from 'next/link';
+// This layout applies to /settings, /settings/profile, etc.
+
+export default function SettingsLayout({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;div className="flex"&gt;
+      {/* Shared Navigation (Persistent UI) */}
+      &lt;aside className="w-48 border-r p-4"&gt;
+        &lt;Link href="/settings"&gt;General&lt;/Link&gt;
+        &lt;Link href="/settings/profile"&gt;Profile&lt;/Link&gt;
+      &lt;/aside&gt;
+      
+      {/* Dynamic Page Content */}
+      &lt;section className="flex-1 p-8"&gt;
+        {children} 
+      &lt;/section&gt;
+    &lt;/div&gt;
+  );
+}
+    </code></pre>
+    
+    <div class="note">
+        **Key Takeaway:** The **folder name** creates the route segment, and **<code>page.tsx</code>** makes that segment renderable at that URL. **<code>layout.tsx</code>** wraps the contents of the children below it.
+    </div>
+
+</div>
+
+</body>
+</html>

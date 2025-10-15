@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Design Patterns Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        ul {
+            list-style: disc;
+            margin-left: 20px;
+        }
+        .note {
+            background-color: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📐 Next.js App Router: Design Patterns</h1>
+    <p>These patterns are crucial for controlling data flow, rendering environments, and application structure in a modern Next.js project.</p>
+
+    <h2>1. Server/Client Component Boundary (Islands Architecture)</h2>
+    <p>The foundation of the App Router: build static shells with **Server Components** and nest interactive bits as isolated **Client Components**.</p>
+    
+    <h3>The Boundary Rule</h3>
+    <p>A **Server Component** can import a **Client Component**, but a **Client Component** cannot directly import a **Server Component**.</p>
+
+    <h3>Code Example: Passing Server-Rendered Content</h3>
+    <p>Use the <code>children</code> prop to pass rich Server Component content through a Client Component boundary.</p>
+    
+    <pre><code class="language-tsx">
+// components/ClientLayout.tsx ('use client' required)
+'use client'; 
+// Client Component provides state (e.g., theme context)
+export default function ClientLayout({ children }) {
+  // ... client-side interactivity here ...
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; alert('Client Click')}&gt;Interact&lt;/button&gt;
+      {children} &lt;-- Renders the static Server Component content
+    &lt;/div&gt;
+  );
+}
+    </code></pre>
+    <pre><code class="language-tsx">
+// app/page.tsx (Server Component)
+import ClientLayout from '../components/ClientLayout';
+import StaticData from '../components/StaticData'; // Another Server Component
+
+export default async function HomePage() {
+  const data = await fetchData(); // Secure Server-only data fetch
+  
+  return (
+    &lt;ClientLayout&gt;
+      &lt;StaticData data={data} /&gt; &lt;-- Passed as the 'children' prop
+    &lt;/ClientLayout&gt;
+  );
+}
+    </code></pre>
+
+    <h2>2. Layouts and Route Groups</h2>
+    <p>Patterns for structuring the application and applying shared UI efficiently.</p>
+
+    <ul>
+        <li>**Layouts (`layout.tsx`):** Defines persistent UI (e.g., sidebars, navigation) that wraps pages in its segment. Layouts are automatically nested from the root down.</li>
+        <li>**Route Groups (`(folderName)`):** Used for **organizational purposes** or applying **segment-specific layouts** without affecting the final URL path.</li>
+    </ul>
+
+    <h3>Route Group Example</h3>
+    <pre><code class="language-text">
+/app
+├── (marketing)           // Group for landing pages (URL not affected)
+│   ├── layout.tsx        // Marketing layout (simple header/footer)
+│   └── pricing/page.tsx  // URL: /pricing
+├── (app)                 // Group for authenticated pages
+│   ├── layout.tsx        // Dashboard layout (sidebar, user menu)
+│   └── dashboard/page.tsx// URL: /dashboard
+└── page.tsx              // URL: / (Home page)
+    </code></pre>
+
+    <h2>3. Suspense and Streaming</h2>
+    <p>Leveraging React's Suspense to render shell UI immediately while waiting for slower parts of the data/component tree to load.</p>
+
+    <ul>
+        <li>**Goal:** Improve perceived performance by streaming HTML chunks to the browser.</li>
+        <li>**Implementation:** Wrap the asynchronous component or data-fetching logic in a **`&lt;Suspense fallback={...}&gt;`** boundary.</li>
+    </ul>
+
+    <h3>Code Example: Non-Blocking Data Load</h3>
+    <pre><code class="language-tsx">
+import { Suspense } from 'react';
+
+// This is an async Server Component that will be slow
+async function SlowWidget() {
+  await new Promise(resolve =&gt; setTimeout(resolve, 3000));
+  return &lt;div className="text-green-500"&gt;High-Priority Data Loaded!&lt;/div&gt;;
+}
+
+export default function HomePage() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Header and fast content render immediately.&lt;/h1&gt;
+      
+      &lt;Suspense fallback={&lt;div&gt;...Loading complex widget...&lt;/div&gt;}&gt;
+        &lt;SlowWidget /&gt; 
+      &lt;/Suspense&gt;
+      
+      &lt;p&gt;The rest of the page is not blocked by the widget.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+    </code></pre>
+
+    <h2>4. Co-locating Data Fetching</h2>
+    <p>Fetching data directly inside the **Server Component** that needs it, rather than in a central `layout.tsx` or `page.tsx` file.</p>
+    
+    <ul>
+        <li>**How:** Make the component an `async` function and use `await fetch()`.</li>
+        <li>**Benefit:** Next.js automatically executes co-located fetch calls in **parallel**, reducing the overall waterfall effect and improving efficiency.</li>
+    </ul>
+
+    <pre><code class="language-tsx">
+// components/PostDetails.tsx (async Server Component)
+async function PostDetails({ postId }) {
+  // Fetch logic is localized here
+  const res = await fetch(`https://api.example.com/posts/${postId}`); 
+  const post = await res.json();
+  
+  return &lt;h3&gt;{post.title}&lt;/h3&gt;;
+}
+
+// app/blog/[postId]/page.tsx
+export default function PostPage({ params }) {
+  return (
+    &lt;main&gt;
+      &lt;PostDetails postId={params.postId} /&gt; &lt;-- Data fetching is inside PostDetails
+    &lt;/main&gt;
+  );
+}
+    </code></pre>
+
+    <h2>5. Server Actions for Data Mutation</h2>
+    <p>A pattern for handling form submissions and data mutations directly on the server without creating traditional API Routes (`route.ts`).</p>
+
+    <ul>
+        <li>**Action Location:** Can be defined directly in the component, but often co-located in a **`actions.ts`** file.</li>
+        <li>**Directive:** Requires the **`'use server';`** directive.</li>
+        <li>**Benefit:** Simplified codebase and secure execution of data logic.</li>
+    </ul>
+
+    <h3>Code Example: Form Submission</h3>
+    <pre><code class="language-tsx">
+// actions/formActions.ts
+'use server';
+import { revalidatePath } from 'next/cache';
+
+export async function addComment(formData: FormData) {
+  const comment = formData.get('comment') as string;
+  const postId = formData.get('postId') as string;
+
+  // 1. Securely interact with the database here
+  await db.comments.create({ comment, postId });
+  
+  // 2. Clear the cache for the page to show the new comment
+  revalidatePath(`/posts/${postId}`);
+}
+    </code></pre>
+    <pre><code class="language-tsx">
+// app/posts/[postId]/page.tsx
+import { addComment } from '@/actions/formActions';
+
+export default function CommentForm({ postId }) {
+  return (
+    // Action attached directly to the form element
+    &lt;form action={addComment}&gt; 
+      &lt;input type="hidden" name="postId" value={postId} /&gt;
+      &lt;textarea name="comment" required /&gt;
+      &lt;button type="submit"&gt;Post Comment&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+    </code></pre>
+
+</div>
+
+</body>
+</html>

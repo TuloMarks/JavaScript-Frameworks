@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js + Tailwind CSS File Structure Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            white-space: nowrap;
+        }
+        .note {
+            background-color: #e0f7fa;
+            border-left: 5px solid #00bcd4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Next.js + Tailwind CSS File Structure Guide (App Router)</h1>
+    <p>This guide explains the key files and folders in a modern Next.js project using the App Router convention.</p>
+
+    <h2>Primary Project Files and Folders</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>File/Folder</th>
+                <th>Path (Common)</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>node_modules</strong></td>
+                <td><code>./node_modules</code></td>
+                <td>Contains all project dependencies installed via npm/yarn/pnpm. **Do not modify or commit to Git.**</td>
+            </tr>
+            <tr>
+                <td><strong>.next</strong></td>
+                <td><code>./.next</code></td>
+                <td>The build output directory. Contains compiled code, server files, and static assets. **Do not modify or commit to Git.**</td>
+            </tr>
+            <tr>
+                <td><strong>public</strong></td>
+                <td><code>./public</code></td>
+                <td>For **static assets** (images, fonts, favicons). Files in this folder are served directly from the root URL (e.g., <code>/image.png</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>src</strong> (Optional)</td>
+                <td><code>./src</code></td>
+                <td>A common directory to house all application source code, separating it from configuration files.</td>
+            </tr>
+            <tr>
+                <td><strong>app</strong></td>
+                <td><code>./src/app</code> or <code>./app</code></td>
+                <td>**The heart of the App Router.** Contains all your routes, pages, layouts, and loading states.</td>
+            </tr>
+            <tr>
+                <td><strong>components</strong></td>
+                <td><code>./src/components</code> (Often created manually)</td>
+                <td>A convention for storing **reusable React components** (like <code>Button.tsx</code>, <code>Header.tsx</code>, etc.).</td>
+            </tr>
+            <tr>
+                <td><strong>tailwind.config.ts</strong></td>
+                <td><code>./tailwind.config.ts</code></td>
+                <td>**Tailwind CSS Configuration.** Used to customize Tailwind's theme, add plugins, and define class scanning paths.</td>
+            </tr>
+            <tr>
+                <td><strong>postcss.config.js</strong></td>
+                <td><code>./postcss.config.js</code></td>
+                <td>**PostCSS Configuration.** Used by Next.js to process CSS, where the Tailwind CSS plugin is included.</td>
+            </tr>
+            <tr>
+                <td><strong>next.config.js</strong></td>
+                <td><code>./next.config.js</code></td>
+                <td>Main **Next.js Configuration** file for custom settings like environment variables, redirects, and image optimization.</td>
+            </tr>
+            <tr>
+                <td><strong>package.json</strong></td>
+                <td><code>./package.json</code></td>
+                <td>Project manifest: stores dependencies, scripts (<code>npm run dev</code>), and project metadata.</td>
+            </tr>
+            <tr>
+                <td><strong>.env.local</strong></td>
+                <td><code>./.env.local</code></td>
+                <td>Stores **Environment Variables** (like API keys, database URLs). **Should be ignored by Git.**</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Key App Router Files (Inside <code>app</code>)</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>File Name</th>
+                <th>Path Example</th>
+                <th>Role in Routing</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>layout.tsx</strong></td>
+                <td><code>app/layout.tsx</code></td>
+                <td>The **Root Layout** that wraps all pages. It must contain the top-level <code>&lt;html&gt;</code> and <code>&lt;body&gt;</code> tags and is where you import global CSS.</td>
+            </tr>
+            <tr>
+                <td><strong>page.tsx</strong></td>
+                <td><code>app/page.tsx</code></td>
+                <td>Renders the **unique UI** for a route segment. <code>app/page.tsx</code> is your root/home page (<code>/</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>globals.css</strong></td>
+                <td><code>app/globals.css</code></td>
+                <td>**Global Styles.** This is where you place your primary Tailwind directives (<code>@tailwind base;</code> etc.). Imported only once in the root <code>layout.tsx</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>[folder]/page.tsx</strong></td>
+                <td><code>app/dashboard/page.tsx</code></td>
+                <td>Creates a specific route (e.g., <code>/dashboard</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>loading.tsx</strong></td>
+                <td><code>app/dashboard/loading.tsx</code></td>
+                <td>Defines the **loading UI** (skeleton) displayed while the content of that route segment is being fetched.</td>
+            </tr>
+            <tr>
+                <td><strong>error.tsx</strong></td>
+                <td><code>app/dashboard/error.tsx</code></td>
+                <td>Defines the **error UI** boundary for a route segment. It catches errors during rendering.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        <strong>Remember the App Router Rule:</strong> A <strong>folder</strong> defines a route segment, and the <code>page.tsx</code> file within it makes that segment publicly accessible.
+    </div>
+
+</div>
+
+</body>
+</html>

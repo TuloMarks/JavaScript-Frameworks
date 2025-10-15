@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Authorization in a Glance</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        ul {
+            list-style: disc;
+            margin-left: 20px;
+        }
+        .note {
+            background-color: #d1e7dd;
+            border-left: 5px solid #0f5132;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #0f5132;
+        }
+        .section-separator {
+            border: 0;
+            height: 1px;
+            background: #ccc;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛡️ Next.js App Router: Authorization in a Glance</h1>
+    <p>Authorization in Next.js involves ensuring users have the correct **roles** or **permissions** to access specific routes, data, or UI elements. This logic is most securely handled on the **Server**.</p>
+
+    <div class="note">
+        **Authentication (Who you are)** is handled by verifying a session/token. **Authorization (What you can do)** is handled by checking the user's roles/permissions.
+    </div>
+
+    <h2>1. Route/Page Authorization (Middleware)</h2>
+    <p>This method blocks unauthorized access to an **entire URL path** before any server components even start rendering. It is the most performant way to protect routes.</p>
+
+    <h3>How it Works:</h3>
+    <ul>
+        <li>Middleware runs on the **Edge** (fastest possible environment).</li>
+        <li>It checks for a secure **session cookie** and verifies the user's role (e.g., 'admin', 'user').</li>
+        <li>If the role is insufficient for the requested route, the user is immediately redirected to a different page (e.g., login or access denied).</li>
+    </ul>
+
+    <h3>Example (`middleware.ts`): Route Protection</h3>
+    <pre><code class="language-tsx">
+// middleware.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+const PROTECTED_ROUTE = '/dashboard/admin';
+
+export function middleware(request: NextRequest) {
+  // 1. Get user role from a secure, server-side-only source (e.g., HTTP-only cookie)
+  const userRole = request.cookies.get('user-role')?.value; 
+
+  // 2. Check if the user is trying to access the protected route
+  if (request.nextUrl.pathname === PROTECTED_ROUTE) {
+    
+    // 3. Authorization check
+    if (userRole !== 'admin') {
+      console.log(`Unauthorized access attempt to ${PROTECTED_ROUTE}`);
+      // Redirect to an 'Access Denied' page
+      return NextResponse.redirect(new URL('/access-denied', request.url));
+    }
+  }
+
+  // 4. Allow all other requests to proceed
+  return NextResponse.next();
+}
+    </code></pre>
+
+    <div class="section-separator"></div>
+
+    <h2>2. Component/Data Authorization (Server Components)</h2>
+    <p>This method provides **granular control** over which data is fetched and which UI components are rendered, based on the user's permissions.</p>
+
+    <h3>How it Works:</h3>
+    <ul>
+        <li>Logic runs in a **Server Component** (secure environment).</li>
+        <li>The component securely retrieves the user's session context (ID, role).</li>
+        <li>The component uses **conditional rendering** to fetch or display content only if the user meets the authorization criteria.</li>
+    </ul>
+
+    <h3>Example (Server Component): Conditional UI and Data</h3>
+    <pre><code class="language-tsx">
+// app/settings/page.tsx (Server Component)
+import { getSession } from '@/lib/auth'; // Server-side function
+
+// This page controls rendering based on a user's role
+export default async function SettingsPage() {
+  const session = await getSession(); // Securely read session (ID, role, etc.)
+
+  // --- Granular Authorization Check ---
+
+  // 1. Check if user is logged in
+  if (!session) {
+    return &lt;div className="text-red-500"&gt;Please log in to view settings.&lt;/div&gt;;
+  }
+
+  // 2. Check for specific role to render sensitive component
+  const isAdmin = session.role === 'admin';
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;User Settings for {session.username}&lt;/h1&gt;
+      
+      {/* Conditionally render the sensitive component */}
+      {isAdmin && (
+        &lt;div className="mt-6 p-4 bg-gray-100 rounded"&gt;
+          &lt;h2&gt;Admin Tools&lt;/h2&gt;
+          &lt;p&gt;You can access high-level configuration options.&lt;/p&gt;
+        &lt;/div&gt;
+      )}
+
+      &lt;div&gt;Basic Profile Settings...&lt;/div&gt;
+    &lt;/main&gt;
+  );
+}
+    </code></pre>
+
+    <div class="section-separator"></div>
+
+    <h2>Summary of Authorization Methods</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Location</th>
+                <th>Security Goal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**Middleware**</td>
+                <td>`middleware.ts` (Root)</td>
+                <td>**Preventing route access** (Fastest, highest level).</td>
+            </tr>
+            <tr>
+                <td>**Server Components**</td>
+                <td>`page.tsx`, `layout.tsx`</td>
+                <td>**Controlling data and UI rendering** (Granular, closest to data).</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

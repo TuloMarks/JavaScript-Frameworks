@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Node Module System</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'vscode-blue': '#007ACC'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for code blocks */
+        .code-block {
+            background-color: #2D2D2D; /* Dark background for code */
+            color: #ccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .code-block code {
+            /* Ensures code inside the block looks clean */
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .step-heading {
+            border-left: 5px solid #68A063; /* Use Node Green for main points */
+            padding-left: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-node-dark text-white p-6 shadow-2xl">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-extrabold tracking-tight">
+                Understanding the Node Module System
+            </h1>
+            <p class="text-sm opacity-90 mt-1">CommonJS: The foundation for organizing your Node.js code.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">1. What is a Module?</h2>
+            
+            <p class="text-gray-700 mb-6">
+                In Node.js, every file is treated as a separate module. This keeps variables and functions defined in one file private and prevents naming conflicts (global scope pollution). The Node Module System primarily uses the **CommonJS** specification for importing and exporting functionality.
+            </p>
+
+            <!-- Section 2: module.exports -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 step-heading">2. Exporting Functionality with `module.exports`</h3>
+                
+                <p class="text-gray-700 mb-3">
+                    To make functions, objects, or variables available to other modules, you must assign them to the `module.exports` object.
+                </p>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Example: `utils.js` (The Module to Export)</p>
+                <pre class="code-block"><code>// utils.js
+
+const PI = 3.14159;
+
+function calculateArea(radius) {
+    return PI * radius * radius;
+}
+
+// 1. Exporting a single function (overwrites the default exports object)
+// module.exports = calculateArea;
+
+// 2. Exporting multiple items as properties of an object (most common)
+module.exports = {
+    calculateArea: calculateArea,
+    PI: PI,
+    greeting: 'Hello from Utils'
+};
+// Shorthand: module.exports = { calculateArea, PI, greeting };
+</code></pre>
+            </div>
+
+            <!-- Section 3: require() -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 step-heading">3. Importing Functionality with `require()`</h3>
+                
+                <p class="text-gray-700 mb-3">
+                    The `require()` function is used to load a module. It executes the file's code and returns the value assigned to `module.exports`.
+                </p>
+                
+                <ul class="list-disc ml-6 space-y-2 text-gray-700 mb-4">
+                    <li>**Core Modules:** If you import a core Node.js module (like `fs` or `http`), you only need the name: <code>require('fs')</code>.</li>
+                    <li>**Local Modules:** If you import a local file, you must use a relative path, starting with <code>./</code> (current directory) or <code>../</code> (parent directory): <code>require('./utils.js')</code>.</li>
+                </ul>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Example: `index.js` (The File that Imports)</p>
+                <pre class="code-block"><code>// index.js
+
+// Import the object exported by utils.js
+const utils = require('./utils'); 
+
+const radius = 5;
+
+console.log('Area:', utils.calculateArea(radius)); 
+// Output: Area: 78.53975
+
+console.log('Value of PI:', utils.PI);
+// Output: Value of PI: 3.14159
+
+console.log('Greeting:', utils.greeting);
+// Output: Greeting: Hello from Utils
+</code></pre>
+            </div>
+            
+            <!-- Key Takeaway -->
+            <div class="mt-8 p-4 bg-node-green/10 border-l-4 border-node-green text-gray-800 rounded-lg">
+                <p class="font-bold text-lg mb-1">Key Takeaway:</p>
+                <p>The `require` function essentially pulls in the value of the `module.exports` object from the target file, allowing you to use its public methods and properties.</p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

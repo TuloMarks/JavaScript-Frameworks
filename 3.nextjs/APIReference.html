@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: API Reference</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        .note {
+            background-color: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .section-separator {
+            border: 0;
+            height: 1px;
+            background: #ccc;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📚 Next.js App Router: API Reference</h1>
+
+    <h2>1. Built-in Components</h2>
+    <p>Components provided by Next.js for optimization and enhanced functionality.</p>
+
+    <h3>&lt;Link&gt; (from <code>next/link</code>)</h3>
+    <p>Used for client-side navigation between pages. Provides automatic prefetching and handling of routing.</p>
+    <pre><code class="language-tsx">import Link from 'next/link';
+
+&lt;Link href="/dashboard"&gt;Go to Dashboard&lt;/Link&gt;
+    </code></pre>
+
+    <h3>&lt;Image&gt; (from <code>next/image</code>)</h3>
+    <p>Automatically optimizes images for performance (lazy loading, size optimization, format transformation, WebP support). **Requires <code>src</code>, <code>width</code>, <code>height</code>, and <code>alt</code>.**</p>
+    <pre><code class="language-tsx">import Image from 'next/image';
+import profilePic from '../public/profile.jpg'; // Local import
+
+&lt;Image
+  src={profilePic}
+  alt="Profile picture"
+  width={200}
+  height={200}
+  priority // Loads immediately (for LCP images)
+/&gt;
+    </code></pre>
+
+    <h3>&lt;Script&gt; (from <code>next/script</code>)</h3>
+    <p>Allows adding third-party scripts with optimized loading strategies.</p>
+    <pre><code class="language-tsx">import Script from 'next/script';
+
+&lt;Script
+  src="https://www.google-analytics.com/analytics.js"
+  strategy="lazyOnload" // Loads after everything else
+/&gt;
+    </code></pre>
+    <p><strong>Common Strategies:</strong> <code>beforeInteractive</code>, <code>afterInteractive</code> (default), <code>lazyOnload</code>, <code>worker</code>.</p>
+
+    <div class="section-separator"></div>
+
+    <h2>2. Configuration Options (<code>next.config.js</code>)</h2>
+    <p>The primary file for configuring your Next.js application.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Option</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**<code>env</code>**</td>
+                <td>Define public and server-only environment variables.</td>
+            </tr>
+            <tr>
+                <td>**<code>images</code>**</td>
+                <td>Configure image optimization settings (e.g., domains for external images, sizes, caching).</td>
+            </tr>
+            <tr>
+                <td>**<code>redirects</code>**</td>
+                <td>Define automatic URL redirects (e.g., from old pages to new ones).</td>
+            </tr>
+            <tr>
+                <td>**<code>rewrites</code>**</td>
+                <td>Mask destination URLs internally while keeping the source URL visible to the user.</td>
+            </tr>
+            <tr>
+                <td>**<code>compiler</code>**</td>
+                <td>Configure the underlying build compiler (e.g., enable removing console logs in production).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <pre><code class="language-js">// next.config.js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+    ],
+  },
+  // ... other configurations
+};
+module.exports = nextConfig;
+    </code></pre>
+
+    <div class="section-separator"></div>
+
+    <h2>3. File-System Conventions (App Router)</h2>
+    <p>Special files that trigger specific UI or behavior for a route segment.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>File Name</th>
+                <th>Function</th>
+                <th>Rendering Environment</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**<code>page.tsx</code>**</td>
+                <td>Renders the **unique UI** for a route. Defines a publicly accessible route.</td>
+                <td>Server/Client</td>
+            </tr>
+            <tr>
+                <td>**<code>layout.tsx</code>**</td>
+                <td>Defines **shared UI** for a segment and its children.</td>
+                <td>Server</td>
+            </tr>
+            <tr>
+                <td>**<code>loading.tsx</code>**</td>
+                <td>Renders a **loading state** (skeleton) while data is fetched for the segment.</td>
+                <td>Client (automatically wraps page)</td>
+            </tr>
+            <tr>
+                <td>**<code>error.tsx</code>**</td>
+                <td>Defines an **error boundary** to handle runtime errors gracefully.</td>
+                <td>Client (automatically wraps page)</td>
+            </tr>
+            <tr>
+                <td>**<code>not-found.tsx</code>**</td>
+                <td>Renders a **404 page** when a route is not found.</td>
+                <td>Server/Client</td>
+            </tr>
+            <tr>
+                <td>**<code>route.ts</code>**</td>
+                <td>Defines an **API Endpoint** for custom HTTP handlers (GET, POST, etc.).</td>
+                <td>Server (Edge/Node.js)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        <strong>Dynamic Segments:</strong> Use **<code>[folderName]</code>** (e.g., <code>[id]</code>) to create dynamic route parameters accessible via the component's <code>params</code> prop.
+    </div>
+
+    <div class="section-separator"></div>
+
+    <h2>4. Hooks and Functions (App Router)</h2>
+    <p>Essential utilities for data fetching and navigation.</p>
+
+    <h3>Hooks (Client Components - <code>'use client'</code>)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Hook</th>
+                <th>Module</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**<code>useRouter</code>**</td>
+                <td><code>next/navigation</code></td>
+                <td>Programmatic navigation (<code>router.push()</code>, <code>router.refresh()</code>).</td>
+            </tr>
+            <tr>
+                <td>**<code>usePathname</code>**</td>
+                <td><code>next/navigation</code></td>
+                <td>Read the current URL's path (e.g., <code>/blog/post-1</code>).</td>
+            </tr>
+            <tr>
+                <td>**<code>useSearchParams</code>**</td>
+                <td><code>next/navigation</code></td>
+                <td>Read the current URL's query parameters (e.g., <code>?sort=asc</code>).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Server-Only Functions</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Function</th>
+                <th>Module</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**<code>revalidatePath</code>**</td>
+                <td><code>next/cache</code></td>
+                <td>**Invalidates the cache** for a specific path to fetch new data on the next request.</td>
+            </tr>
+            <tr>
+                <td>**<code>revalidateTag</code>**</td>
+                <td><code>next/cache</code></td>
+                <td>**Invalidates the cache** for a specific <code>fetch</code> request tagged during data retrieval.</td>
+            </tr>
+            <tr>
+                <td>**<code>cookies</code>**</td>
+                <td><code>next/headers</code></td>
+                <td>**Reads server-side cookies** (used for authentication).</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

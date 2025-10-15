@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Rendering Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        .note {
+            background-color: #e0f7fa;
+            border-left: 5px solid #00bcd4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✨ Next.js App Router: Rendering Guide</h1>
+    <p>The App Router introduces a hybrid rendering model where components are primarily rendered on the **server** (Server Components) but can be explicitly opted into the **client** (Client Components).</p>
+
+    <h2>1. Server Components (The Default)</h2>
+    <div class="step">
+        <p>In the Next.js App Router, **all components are Server Components by default** (unless marked otherwise).</p>
+
+        <h3>Key Characteristics:</h3>
+        <ul>
+            <li>**Rendering Location:** Components are rendered **on the server** (or during the build process) before being sent to the browser.</li>
+            <li>**Data Access:** They can directly access back-end resources (databases, file system) and securely fetch data without exposing credentials to the client.</li>
+            <li>**Interactivity:** **No** state, effects (like `useState` or `useEffect`), or event handlers (like `onClick`).</li>
+            <li>**Bundle Size:** Zero JavaScript is sent to the client for Server Components, improving initial page load performance.</li>
+        </ul>
+
+        <h3>Example: Secure Data Fetching</h3>
+        <p>A Server Component can be an <code>async</code> function and fetch data directly:</p>
+        <pre><code class="language-tsx">
+// app/data-page/page.tsx - This is a Server Component (no 'use client' directive)
+import { fetchUsers } from '@/lib/db'; // A secure back-end function
+
+export default async function DataPage() {
+  // Direct, secure access to server-side logic
+  const users = await fetchUsers(); 
+  
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;User List (Rendered on Server)&lt;/h2&gt;
+      &lt;ul&gt;
+        {users.map(user =&gt; &lt;li key={user.id}&gt;{user.name}&lt;/li&gt;)}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+        </code></pre>
+    </div>
+
+    <h2>2. Client Components (The Opt-In)</h2>
+    <div class="step">
+        <p>Client Components are used when you need **client-side interactivity** (state, effects, browser APIs).</p>
+
+        <h3>How to Create a Client Component:</h3>
+        <p>Add the **<code>'use client';</code>** directive at the very top of the file.</p>
+
+        <h3>Key Characteristics:</h3>
+        <ul>
+            <li>**Rendering Location:** Components are rendered **on the client** after the initial HTML from the server is sent (or hydrated).</li>
+            <li>**Interactivity:** **Yes.** Full access to React state (`useState`), effects (`useEffect`), and browser-specific APIs (e.g., `window`, `localStorage`).</li>
+            <li>**Data Access:** Cannot directly access server-side resources. Data fetching is typically done via browser APIs (`fetch`) inside a `useEffect`.</li>
+            <li>**Bundle Size:** The component's JavaScript is sent to the browser, potentially increasing the initial load time.</li>
+        </ul>
+
+        <h3>Example: Interactivity with State</h3>
+        <pre><code class="language-tsx">
+// components/Counter.tsx
+'use client'; // &lt;-- This directive makes it a Client Component
+
+import { useState } from 'react';
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;You clicked {count} times&lt;/p&gt;
+      {/* Event handler requires client-side JavaScript */}
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+        Increment
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+        </code></pre>
+    </div>
+
+    <h2>3. The Hybrid Model: Server/Client Boundaries</h2>
+    <div class="note">
+        <p>The most performant Next.js applications **use Server Components as much as possible** and only introduce Client Components where interactivity is strictly required.</p>
+        <ul>
+            <li>**Server Component Rule:** You can **import a Client Component** into a Server Component.</li>
+            <li>**Client Component Rule:** You **cannot import a Server Component** into a Client Component (a direct import breaks the boundary).</li>
+        </ul>
+        <p><strong>Solution (Passing Server Content to Client):</strong> A Server Component can pass its rendered output (as a JSX `children` prop) to a Client Component.</p>
+    </div>
+
+    <h3>Rendering Summary</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Server Components (Default)</th>
+                <th>Client Components ('use client')</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**Primary Use Case**</td>
+                <td>Data fetching, static content, performance</td>
+                <td>Interactivity, state, lifecycle effects</td>
+            </tr>
+            <tr>
+                <td>**Access to `useState`, `useEffect`**</td>
+                <td>❌ No</td>
+                <td>✅ Yes</td>
+            </tr>
+            <tr>
+                <td>**Access to Node.js APIs (e.g., `fs`)**</td>
+                <td>✅ Yes (Securely)</td>
+                <td>❌ No</td>
+            </tr>
+            <tr>
+                <td>**Access to Browser APIs (`window`)**</td>
+                <td>❌ No</td>
+                <td>✅ Yes</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

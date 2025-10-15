@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Components Visualization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .code-block {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            white-space: pre-wrap;
+        }
+        .concept-box {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            cursor: pointer;
+        }
+        .concept-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-6">
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-center text-teal-700 mb-4">
+            🧩 Components: The Building Blocks
+        </h1>
+        <p class="text-center text-gray-600 mb-8">
+            Components are isolated, reusable pieces of code that return React elements (which describe what should appear on the screen).
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-teal-500 concept-box">
+                <h2 class="text-2xl font-semibold text-teal-600 mb-3 flex items-center">
+                    <span class="mr-2">🚀</span> Functional Components
+                </h2>
+                <p class="text-gray-700 mb-4">
+                    The **modern standard**. They are simple JavaScript functions that accept an object of `props` as an argument and return JSX.
+                </p>
+                <pre class="code-block bg-teal-50 text-teal-900 p-3 rounded text-sm"><code>
+function WelcomeMessage(props) {
+  // Use the useState/useEffect hooks for state/side effects
+  return &lt;h1&gt;Hello, {props.name}&lt;/h1&gt;;
+}
+                </code></pre>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-gray-500 concept-box">
+                <h2 class="text-2xl font-semibold text-gray-600 mb-3 flex items-center">
+                    <span class="mr-2">🏛️</span> Class Components
+                </h2>
+                <p class="text-gray-700 mb-4">
+                    The **older style**. They are ES6 classes that extend `React.Component` and must contain a `render()` method that returns JSX.
+                </p>
+                <pre class="code-block bg-gray-100 text-gray-900 p-3 rounded text-sm"><code>
+class WelcomeMessage extends React.Component {
+  render() {
+    // Access props via this.props
+    return &lt;h1&gt;Hello, {this.props.name}&lt;/h1&gt;;
+  }
+}
+                </code></pre>
+            </div>
+        </div>
+
+        <hr class="my-8 border-gray-300">
+
+        <div class="grid md:grid-cols-2 gap-8">
+            
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-indigo-500 concept-box" onclick="alert('Props are IMMUTABLE (Read-Only) in the component they receive them. They flow down the component tree.')">
+                <h2 class="text-2xl font-semibold text-indigo-600 mb-3">Props: Component Inputs</h2>
+                <p class="text-gray-700 mb-4">
+                    **Props** (short for properties) are how data is passed from a **parent component down to a child component**. They are read-only.
+                </p>
+                
+                <div class="bg-indigo-50 p-4 rounded-lg">
+                    <p class="font-bold text-indigo-800 mb-2">Data Flow Visualization:</p>
+                    <div class="text-center space-y-2">
+                        <div class="text-lg font-mono bg-indigo-200 p-1 rounded">Parent Component</div>
+                        <div class="text-2xl text-indigo-500">↓ props</div>
+                        <div class="text-lg font-mono bg-indigo-200 p-1 rounded">Child Component (uses props.data)</div>
+                    </div>
+                </div>
+
+                <p class="text-sm text-gray-500 mt-3 italic">Click the box for a reminder on immutability!</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-pink-500 concept-box" onclick="alert('Composition means assembling complex UIs from simple, smaller components.')">
+                <h2 class="text-2xl font-semibold text-pink-600 mb-3">Composition: Assembling the UI</h2>
+                <p class="text-gray-700 mb-4">
+                    **Composition** is the primary way to reuse and build complex UIs in React: by nesting one component inside another.
+                </p>
+                <pre class="code-block bg-pink-50 text-pink-900 p-3 rounded text-sm"><code>
+function UserProfile(props) {
+  // &lt;Card&gt; is composed of &lt;Avatar&gt; and &lt;Button&gt;
+  return (
+    &lt;Card&gt;
+      &lt;Avatar userId={props.id} /&gt; 
+      &lt;Button /&gt;
+    &lt;/Card&gt;
+  );
+}
+                </code></pre>
+                <div class="mt-3 text-center">
+                    <span class="inline-block bg-pink-200 text-pink-800 text-xs font-semibold px-3 py-1 rounded-full">Hierarchy Visual</span>
+                    <p class="text-2xl">📦 &rarr; 🖼️ + 🖱️</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // No complex logic needed here, but the alerts attached to the composition 
+        // and props boxes provide small, interactive reminders for studying.
+    </script>
+</body>
+</html>

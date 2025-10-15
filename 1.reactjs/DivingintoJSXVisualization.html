@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diving into JSX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .code-block {
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            white-space: pre-wrap; /* Allows text to wrap */
+        }
+        .jsx-example, .js-equivalent {
+            transition: all 0.3s ease-in-out;
+        }
+        .js-equivalent {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(-10px);
+        }
+        .js-equivalent.open {
+            max-height: 200px; /* Adjust based on content */
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-6">
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-center text-purple-700 mb-4">
+            ✨ Diving into JSX: JavaScript XML
+        </h1>
+        <p class="text-center text-gray-600 mb-8">
+            An interactive guide to understanding JSX, React's declarative syntax for UI.
+        </p>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-t-4 border-purple-500">
+            <h2 class="text-2xl font-semibold text-purple-600 mb-3">What is JSX?</h2>
+            <p class="text-gray-700 mb-4">
+                JSX (JavaScript XML) is a **syntax extension for JavaScript**. It looks a lot like HTML but is actually JavaScript. React uses JSX to describe what the UI should look like.
+                It allows you to write HTML-like structures directly within your JavaScript code.
+            </p>
+            <div class="bg-purple-50 p-4 rounded-lg text-purple-800 text-sm font-medium">
+                <span class="font-bold">Key Idea:</span> Browsers don't understand JSX. It gets **"transpiled"** (converted) into regular JavaScript function calls before it runs.
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-t-4 border-blue-500">
+            <h2 class="text-2xl font-semibold text-blue-600 mb-3">JSX vs. JavaScript (React.createElement)</h2>
+            <p class="text-gray-700 mb-4">Click the JSX example to see its raw JavaScript equivalent:</p>
+            
+            <div class="mb-6 border border-gray-200 rounded-lg overflow-hidden">
+                <div class="jsx-example bg-blue-100 p-4 cursor-pointer hover:bg-blue-200 transition duration-150" onclick="toggleJsEquivalent(this, 'example1-js')">
+                    <p class="font-bold text-blue-800 mb-2">JSX:</p>
+                    <pre class="code-block bg-blue-50 text-blue-900 p-3 rounded"><code>
+&lt;h1&gt;Hello, React!&lt;/h1&gt;
+                    </code></pre>
+                </div>
+                <div id="example1-js" class="js-equivalent bg-gray-100 p-4 text-gray-800 border-t border-gray-200">
+                    <p class="font-bold mb-2">JavaScript Equivalent:</p>
+                    <pre class="code-block bg-gray-200 p-3 rounded"><code>
+React.createElement(
+  "h1",
+  null,
+  "Hello, React!"
+);
+                    </code></pre>
+                </div>
+            </div>
+
+            <div class="mb-6 border border-gray-200 rounded-lg overflow-hidden">
+                <div class="jsx-example bg-blue-100 p-4 cursor-pointer hover:bg-blue-200 transition duration-150" onclick="toggleJsEquivalent(this, 'example2-js')">
+                    <p class="font-bold text-blue-800 mb-2">JSX with attributes:</p>
+                    <pre class="code-block bg-blue-50 text-blue-900 p-3 rounded"><code>
+&lt;button className="my-btn" onClick={handleClick}&gt;Click Me&lt;/button&gt;
+                    </code></pre>
+                </div>
+                <div id="example2-js" class="js-equivalent bg-gray-100 p-4 text-gray-800 border-t border-gray-200">
+                    <p class="font-bold mb-2">JavaScript Equivalent:</p>
+                    <pre class="code-block bg-gray-200 p-3 rounded"><code>
+React.createElement(
+  "button",
+  { className: "my-btn", onClick: handleClick },
+  "Click Me"
+);
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-t-4 border-green-500">
+            <h2 class="text-2xl font-semibold text-green-600 mb-3">Embedding JavaScript Expressions</h2>
+            <p class="text-gray-700 mb-4">You can embed any valid JavaScript expression inside JSX by using curly braces `{}`. This is how you display variables, call functions, or perform calculations.</p>
+            
+            <div class="bg-green-100 p-4 rounded-lg mb-4">
+                <p class="font-bold text-green-800 mb-2">Example:</p>
+                <pre class="code-block bg-green-50 text-green-900 p-3 rounded"><code>
+const name = "Alice";
+const isAdmin = true;
+
+function formatName(user) {
+  return user.firstName + ' ' + user.lastName;
+}
+
+const user = { firstName: 'John', lastName: 'Doe' };
+
+// In your JSX:
+&lt;h2&gt;Hello, {name}!&lt;/h2&gt; {/* Variable */}
+&lt;p&gt;{10 + 20} apples&lt;/p&gt; {/* Expression */}
+&lt;p&gt;Current date: {new Date().toLocaleDateString()}&lt;/p&gt; {/* Function call */}
+&lt;p&gt;User: {formatName(user)}&lt;/p&gt; {/* Function call with arg */}
+&lt;p&gt;{isAdmin ? 'Administrator' : 'Guest'}&lt;/p&gt; {/* Ternary Operator */}
+                </code></pre>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-t-4 border-red-500">
+            <h2 class="text-2xl font-semibold text-red-600 mb-3">Key JSX Rules & Best Practices</h2>
+            <ul class="list-disc list-inside space-y-3 text-gray-700 ml-4">
+                <li>
+                    **Return a Single Root Element:** JSX expressions must have exactly one outermost element.
+                    <div class="bg-red-100 p-2 mt-2 rounded-lg text-sm">
+                        <p class="font-semibold text-red-700">✅ Correct:</p>
+                        <pre class="code-block bg-red-50 text-red-900 p-2 rounded"><code>
+&lt;div&gt;
+  &lt;h1&gt;Title&lt;/h1&gt;
+  &lt;p&gt;Paragraph&lt;/p&gt;
+&lt;/div&gt;
+// Or using a Fragment:
+&lt;&gt;
+  &lt;h1&gt;Title&lt;/h1&gt;
+  &lt;p&gt;Paragraph&lt;/p&gt;
+&lt;/&gt;
+                        </code></pre>
+                        <p class="font-semibold text-red-700 mt-2">❌ Incorrect:</p>
+                        <pre class="code-block bg-red-50 text-red-900 p-2 rounded"><code>
+&lt;h1&gt;Title&lt;/h1&gt;
+&lt;p&gt;Paragraph&lt;/p&gt; {/* Error: Adjacent JSX elements must be wrapped in an enclosing tag */}
+                        </code></pre>
+                    </div>
+                </li>
+                <li>
+                    **CamelCase for HTML Attributes:** Most HTML attributes become camelCase in JSX (e.g., `onclick` becomes `onClick`, `class` becomes `className`).
+                    <div class="bg-red-100 p-2 mt-2 rounded-lg text-sm">
+                        <pre class="code-block bg-red-50 text-red-900 p-2 rounded"><code>
+&lt;label htmlFor="myInput" className="form-label"&gt;Label&lt;/label&gt;
+                        </code></pre>
+                    </div>
+                </li>
+                <li>
+                    **Self-Closing Tags:** Elements that don't have children must be self-closed with a `/`.
+                    <div class="bg-red-100 p-2 mt-2 rounded-lg text-sm">
+                        <pre class="code-block bg-red-50 text-red-900 p-2 rounded"><code>
+&lt;img src="avatar.jpg" alt="Avatar" /&gt;
+&lt;input type="text" /&gt;
+                        </code></pre>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Toggles the visibility of the JavaScript equivalent code block.
+         * @param {HTMLElement} jsxBlock The clicked JSX example block.
+         * @param {string} jsEquivalentId The ID of the corresponding JS equivalent block.
+         */
+        function toggleJsEquivalent(jsxBlock, jsEquivalentId) {
+            const jsEquivalent = document.getElementById(jsEquivalentId);
+            jsEquivalent.classList.toggle('open');
+            // Optional: Change background color of JSX block when open
+            jsxBlock.classList.toggle('bg-blue-300');
+            jsxBlock.classList.toggle('hover:bg-blue-200'); // Remove hover effect when open
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js + Tailwind CSS + VS Code Setup Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 10px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+        }
+        .step {
+            margin-bottom: 20px;
+        }
+        .prereq {
+            list-style: disc;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Next.js, Tailwind CSS, and VS Code Environment Setup</h1>
+    <p>This guide walks you through setting up a modern web development environment using Next.js (with App Router), Tailwind CSS, and TypeScript within Visual Studio Code.</p>
+
+    <h2>1. Prerequisites</h2>
+    <ul class="prereq">
+        <li><strong>Node.js</strong> (v18.17+ recommended) installed. Check with: <code class="language-bash">node -v</code></li>
+        <li><strong>Visual Studio Code (VS Code)</strong> installed.</li>
+        <li>**Recommended VS Code Extension:** Install the <a href="https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss" target="_blank">Tailwind CSS IntelliSense</a> extension for class autocomplete and syntax highlighting.</li>
+    </ul>
+
+    <h2>2. Create a Next.js Project with Tailwind CSS</h2>
+    <div class="step">
+        <p>The latest version of <code>create-next-app</code> provides an interactive setup that handles the Tailwind CSS configuration automatically.</p>
+        <p>Run the following command in your terminal and follow the prompts:</p>
+        <pre><code class="language-bash">npx create-next-app@latest my-next-tailwind-app</code></pre>
+
+        <h3>Recommended Prompts (for a modern setup):</h3>
+        <ul>
+            <li><code>Would you like to use TypeScript?</code> <strong>Yes</strong></li>
+            <li><code>Would you like to use ESLint?</code> <strong>Yes</strong></li>
+            <li><code>Would you like to use Tailwind CSS?</code> <strong>Yes</strong> 🚀</li>
+            <li><code>Would you like to use 'src/' directory?</code> <strong>Yes</strong> (Optional, but recommended)</li>
+            <li><code>Would you like to use App Router (recommended)?</code> <strong>Yes</strong></li>
+        </ul>
+        <p>Navigate into your new project directory:</p>
+        <pre><code class="language-bash">cd my-next-tailwind-app</code></pre>
+    </div>
+
+    <h2>3. Open the Project in VS Code</h2>
+    <div class="step">
+        <p>Open the project folder directly in Visual Studio Code:</p>
+        <pre><code class="language-bash">code .</code></pre>
+    </div>
+
+    <h2>4. Verify Tailwind CSS Configuration</h2>
+    <div class="step">
+        <p>The automatic setup created the necessary files. Verify the main configurations:</p>
+        
+        <h3>A. Check <code class="language-javascript">tailwind.config.ts</code> (or <code class="language-javascript">.js</code>)</h3>
+        <p>Ensure the <code>content</code> array is set up to scan your components and pages for utility classes:</p>
+        <pre><code class="language-javascript">// tailwind.config.ts
+import type { Config } from 'tailwindcss'
+
+const config: Config = {
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/**/*.{js,ts,jsx,tsx,mdx}', // Included if you chose to use a 'src' directory
+  ],
+  // ... rest of the configuration
+}
+export default config
+</code></pre>
+
+        <h3>B. Check Global CSS (<code class="language-css">globals.css</code>)</h3>
+        <p>The Tailwind directives must be included, typically in <code>src/app/globals.css</code> (or <code>app/globals.css</code>):</p>
+        <pre><code class="language-css">/* src/app/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Add any custom global styles below this */
+</code></pre>
+    </div>
+
+    <h2>5. Run the Development Server</h2>
+    <div class="step">
+        <p>Start your local development server from the terminal in your project's root folder:</p>
+        <pre><code class="language-bash">npm run dev</code></pre>
+        <p>Your application should be available at <a href="http://localhost:3000" target="_blank">http://localhost:3000</a>.</p>
+    </div>
+
+    <h2>6. Test and Start Coding</h2>
+    <div class="step">
+        <p>You can now use Tailwind classes directly in your components (e.g., <code>src/app/page.tsx</code>).</p>
+        
+        <h3>Example: Using Tailwind Classes</h3>
+        <p>Modify the default home page (<code class="language-typescript">src/app/page.tsx</code>):</p>
+        <pre><code class="language-typescript">export default function Home() {
+  return (
+    &lt;main className="flex min-h-screen items-center justify-center bg-gray-900 p-24"&gt;
+      &lt;h1 className="text-5xl font-extrabold text-teal-400"&gt;
+        Hello Next.js + Tailwind!
+      &lt;/h1&gt;
+    &lt;/main&gt;
+  )
+}
+</code></pre>
+        <p>If the background, text size, and color change, your environment is correctly set up!</p>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js Reference Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'accent-blue': '#4A90E2', 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Logo Styling (Inline SVG for Node.js Logo) */
+        .node-logo-svg {
+            height: 32px;
+            width: auto;
+        }
+        /* Style for the dropdown menu */
+        #dropdownMenu {
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-node-dark shadow-2xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="#" class="flex items-center space-x-3 text-white">
+                        <!-- Simple Node.js Logo SVG -->
+                        <svg class="node-logo-svg fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="nodeTitle">
+                            <title id="nodeTitle">Node.js Logo</title>
+                            <circle cx="64" cy="64" r="64" fill="#68A063"/>
+                            <path d="M64 128A64 64 0 0 1 0 64v10.51a54.2 54.2 0 0 0 45.42 53.64l18.58-20.52v-11.83H45.42v-24.31h18.58v-11.83H45.42V45.28h18.58V33.45H45.42V9.89a54.2 54.2 0 0 0-33.19 32.48H45.42v-11.83H33.42v24.31H45.42v11.83H33.42v24.31H45.42v11.83H33.42v24.31H45.42v11.83H33.42v24.31h12.01l18.58 20.52A64 64 0 0 1 64 128z" fill="#303030"/>
+                        </svg>
+                        <span class="text-xl font-bold tracking-wider">Node.js Reference</span>
+                    </a>
+                </div>
+
+                <!-- Navigation Items -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" class="text-white hover:bg-node-green/70 px-3 py-2 rounded-md text-sm font-medium transition duration-150">Home</a>
+                        
+                        <!-- Dropdown Container -->
+                        <div class="relative">
+                            <button id="dropdownButton" class="text-white hover:bg-node-green/70 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center transition duration-150">
+                                Topics (12)
+                                <!-- Dropdown Arrow Icon -->
+                                <svg class="w-4 h-4 ml-2 -mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            
+                            <!-- Dropdown Menu -->
+                            <div id="dropdownMenu" class="absolute hidden right-0 mt-2 w-72 origin-top-right bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="dropdownButton">
+                                <div class="py-1" role="none">
+                                    <!-- List of all covered topics -->
+                                    <span class="block px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Fundamentals</span>
+                                    <a href="Nodesetup.html" onclick="loadTopic('VS Code Setup')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">VS Code Setup</a>
+                                    <a href="TheNodeModule System.html" onclick="loadTopic('Module System')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">The Node Module System</a>
+                                    <a href="TheNodeProgrammingModel.html" onclick="loadTopic('Programming Model')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">The Node Programming Model</a>
+                                    <a href="EventsandTimers.html" onclick="loadTopic('Events & Timers')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Events and Timers</a>
+                                    
+                                    <span class="block px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">I/O & Data</span>
+                                    <a href="TheFileSystem.html" onclick="loadTopic('File System')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">The File System</a>
+                                    <a href="Streams.html" onclick="loadTopic('Streams')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Streams</a>
+                                    <a href="BinaryData.html" onclick="loadTopic('Binary Data')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Binary Data / Buffer</a>
+                                    <a href="JavaScriptObjectNotation.html" onclick="loadTopic('JSON')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">JavaScript Object Notation (JSON)</a>
+
+                                    <span class="block px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">Web & Production</span>
+                                    <a href="NetworkProgramming (The HTTP Module).html" onclick="loadTopic('Network')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Network Programming (HTTP)</a>
+                                    <a href="ExpressFramework.html" onclick="loadTopic('Express')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">The Express Framework</a>
+                                    <a href="Databases.html" onclick="loadTopic('Databases')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Databases in Node.js</a>
+                                    <a href="ApplicationScaling.html" onclick="loadTopic('Scaling')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Application Scaling</a>
+                                    <a href="#" onclick="loadTopic('Testing')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-node-dark">Logging, Debugging, & Testing</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button (omitted for simplicity in this single view) -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area (will hold the dynamically loaded content) -->
+    <main id="mainContent" class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200 text-center">
+            
+            <div class="text-node-green text-6xl mb-4">
+                <svg class="w-16 h-16 inline-block mb-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+                    <circle cx="64" cy="64" r="64" fill="#68A063"/>
+                    <path d="M64 128A64 64 0 0 1 0 64v10.51a54.2 54.2 0 0 0 45.42 53.64l18.58-20.52v-11.83H45.42v-24.31h18.58v-11.83H45.42V45.28h18.58V33.45H45.42V9.89a54.2 54.2 0 0 0-33.19 32.48H45.42v-11.83H33.42v24.31H45.42v11.83H33.42v24.31H45.42v11.83H33.42v24.31H45.42v11.83H33.42v24.31h12.01l18.58 20.52A64 64 0 0 1 64 128z" fill="#303030"/>
+                </svg>
+            </div>
+            
+            <h1 class="text-4xl font-extrabold text-node-dark mb-4">
+                Welcome to the Node.js Reference
+            </h1>
+            <p class="text-xl text-gray-600 mb-8">
+                A visual and step-by-step guide covering 12 core topics of Node.js development.
+            </p>
+
+            <div class="p-6 bg-node-green/10 rounded-lg border-l-4 border-node-green inline-block text-left">
+                <p class="font-semibold text-gray-800 mb-2">To begin exploring:</p>
+                <ol class="list-decimal list-inside text-gray-700 ml-4 space-y-1">
+                    <li>Click the <span class="font-bold text-node-dark">"Topics (12)"</span> button in the navigation bar.</li>
+                    <li>Select any topic from the dropdown to view its detailed reference guide.</li>
+                </ol>
+            </div>
+
+            <div class="mt-8">
+                <button onclick="document.getElementById('dropdownButton').click()" class="bg-node-green hover:bg-node-dark text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                    Start Learning Now
+                </button>
+            </div>
+
+        </div>
+    </main>
+    
+    <!-- JavaScript for Dropdown Functionality -->
+    <script>
+        document.getElementById('dropdownButton').addEventListener('click', function() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Close the dropdown if the user clicks outside of it
+        window.addEventListener('click', function(event) {
+            const button = document.getElementById('dropdownButton');
+            const menu = document.getElementById('dropdownMenu');
+            if (!button.contains(event.target) && !menu.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Placeholder function to load content (since this is a single static file)
+        function loadTopic(topicName) {
+            document.getElementById('mainContent').innerHTML = `
+                <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+                    <h2 class="text-3xl font-bold text-node-dark mb-4">${topicName}</h2>
+                    <p class="text-gray-700">
+                        This is the placeholder content for the topic: <strong>${topicName}</strong>. 
+                        In a real application, clicking this link would load the specific tutorial content into this section.
+                    </p>
+                    <p class="mt-4 text-sm text-gray-500">
+                        (To implement the actual content loading, we would use AJAX/Fetch to retrieve content or dynamically render hidden sections.)
+                    </p>
+                    <button onclick="window.location.reload();" class="mt-6 bg-accent-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-150">
+                        Go Back Home
+                    </button>
+                </div>
+            `;
+            document.getElementById('dropdownMenu').classList.add('hidden');
+        }
+    </script>
+
+</body>
+</html>

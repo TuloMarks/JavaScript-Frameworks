@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Advanced Topics Reference</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        ul {
+            list-style: disc;
+            margin-left: 20px;
+        }
+        .note {
+            background-color: #e0f7fa;
+            border-left: 5px solid #00bcd4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .section-separator {
+            border: 0;
+            height: 1px;
+            background: #ccc;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✨ Next.js App Router: Advanced Topics</h1>
+
+    <h2>1. Caching and Data Revalidation</h2>
+    <p>Next.js implements several caching layers (Request, Data, Full Route) to optimize performance. The key to controlling it lies in the **<code>fetch()</code>** API.</p>
+
+    <h3>Data Fetching Controls</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Strategy</th>
+                <th>`fetch` Option</th>
+                <th>Behavior</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**Static (Default)**</td>
+                <td>(None/Omitted)</td>
+                <td>Data is fetched once at build time or on the first request and cached forever.</td>
+            </tr>
+            <tr>
+                <td>**Time-based Revalidation**</td>
+                <td>`next: { revalidate: N }`</td>
+                <td>Data is cached for $N$ seconds. After $N$ seconds, the next request triggers a background revalidation.</td>
+            </tr>
+            <tr>
+                <td>**Dynamic (No Cache)**</td>
+                <td>`cache: 'no-store'`</td>
+                <td>Data is fetched dynamically on every request to the server.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>On-Demand Revalidation</h3>
+    <p>Used to purge the cache when data changes (e.g., after an admin updates a record). This is typically done in a **Server Action** or **Route Handler**.</p>
+    <pre><code class="language-tsx">
+// Example: In a Server Action after updating a post
+import { revalidatePath, revalidateTag } from 'next/cache';
+
+export async function updatePost(id) {
+  // ... database update logic ...
+
+  // Revalidate a route (e.g., the blog home page)
+  revalidatePath('/blog'); 
+
+  // Revalidate data based on a cache tag (if you added one to your fetch call)
+  revalidateTag('posts'); 
+}
+    </code></pre>
+
+    <div class="section-separator"></div>
+
+    <h2>2. Styling (CSS, Tailwind CSS, and More)</h2>
+    <p>Next.js supports various modern styling approaches. **Tailwind CSS** is officially supported and often set up by default.</p>
+
+    <h3>Tailwind CSS Integration</h3>
+    <ul>
+        <li>**Global Import:** The Tailwind directives (`@tailwind base;` etc.) are placed in your global CSS file, typically **`app/globals.css`**, which is imported once in the **`app/layout.tsx`**.</li>
+        <li>**Configuration:** The **`tailwind.config.js`** file controls colors, typography, breakpoints, and which files are scanned for utility classes (the `content` array).</li>
+    </ul>
+
+    <h3>Other Styling Methods</h3>
+    <ul>
+        <li>**CSS Modules:** Recommended for component-scoped styles. Create a file ending in **`.module.css`** and import it into your component.
+            <pre><code class="language-tsx">import styles from './Button.module.css';
+// ...
+&lt;button className={styles.primary}&gt;Click Me&lt;/button&gt;</code></pre>
+        </li>
+        <li>**Sass/SCSS:** Supported by installing the **`sass`** package (`npm install sass`).</li>
+    </ul>
+
+    <div class="section-separator"></div>
+
+    <h2>3. Testing</h2>
+    <p>A standard setup often involves Jest for unit testing and React Testing Library (RTL) for component testing, focusing on user behavior.</p>
+
+    <h3>Recommended Tools</h3>
+    <ul>
+        <li>**Unit/Integration Testing:** **Jest** or **Vitest** (a faster, Jest-compatible alternative).</li>
+        <li>**Component Testing:** **React Testing Library (RTL)** for testing components without worrying about implementation details.</li>
+        <li>**End-to-End (E2E) Testing:** **Cypress** or **Playwright** to simulate real user journeys across the entire application.</li>
+    </ul>
+
+    <h3>Server Component Testing</h3>
+    <p>Since Server Components are essentially JavaScript functions that return JSX, you can test them like standard utility functions, mocking any server-side dependencies (like `fetch` or database calls).</p>
+
+    <div class="section-separator"></div>
+
+    <h2>4. Authentication (AuthN)</h2>
+    <p>Authentication typically involves a combination of **Server Components** (for protected logic) and **Middleware** (for route protection).</p>
+
+    <h3>Common Libraries/Tools</h3>
+    <ul>
+        <li>**Auth.js (NextAuth.js):** The most popular solution, providing session management, providers (Google, GitHub, etc.), and helper hooks.</li>
+        <li>**Custom Backend + Cookies:** Integrating your own secure backend API and using **encrypted HTTP-Only cookies** to store session tokens.</li>
+    </ul>
+
+    <h3>Route Protection with Middleware</h3>
+    <p>The **`middleware.ts`** file (at the root of your project) allows you to run code before a request is completed, enabling pre-check logic like authentication and redirection.</p>
+    <pre><code class="language-tsx">
+// middleware.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get('session-token');
+
+  if (!token && request.nextUrl.pathname.startsWith('/dashboard')) {
+    // Redirect unauthenticated users away from protected routes
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+}
+    </code></pre>
+
+    <div class="section-separator"></div>
+
+    <h2>5. Deployment</h2>
+    <p>Next.js is designed for deployment on Node.js hosting environments, with **Vercel** being the officially recommended platform.</p>
+
+    <h3>Deployment Steps</h3>
+    <ol>
+        <li>**Build:** Run the production build command, which generates optimized code, static assets, and server functions.
+            <pre><code class="language-bash">npm run build</code></pre>
+        </li>
+        <li>**Start:** Run the production server to serve the application.
+            <pre><code class="language-bash">npm run start</code></pre>
+        </li>
+    </ol>
+
+    <h3>Recommended Platforms</h3>
+    <ul>
+        <li>**Vercel:** Seamless deployment, optimized for Next.js, and automatic features like Edge Functions and incremental adoption of new Next.js features.</li>
+        <li>**Netlify:** Also supports Next.js, often requiring a plugin for full feature parity.</li>
+        <li>**Self-Hosting (AWS, Azure, GCP):** Requires setting up a Node.js server to run the `npm run start` command, usually behind a reverse proxy.</li>
+    </ul>
+
+</div>
+
+</body>
+</html>

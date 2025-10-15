@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: Data Fetching Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        .note {
+            background-color: #e0f7fa;
+            border-left: 5px solid #00bcd4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📡 Next.js App Router: Data Fetching Guide</h1>
+    <p>The App Router makes data fetching simpler and more flexible by leveraging **Server Components** for secure, cacheable data retrieval.</p>
+
+    <h2>1. Data Fetching in Server Components</h2>
+    <div class="step">
+        <p>This is the recommended approach for fetching data. Since Server Components run on the server, you can fetch data **directly inside the component** (even from internal databases or file systems) without exposing credentials.</p>
+
+        <h3>Async Components</h3>
+        <p>Any Server Component can be an <code>async</code> function, allowing you to use <code>await</code> directly for fetching.</p>
+        <pre><code class="language-tsx">
+// app/dashboard/page.tsx - Server Component
+async function getProjectData() {
+  // Use the native fetch API (automatically extended by Next.js)
+  const res = await fetch('https://api.example.com/projects', {
+    // Optional: Next.js extends 'fetch' to accept revalidation options
+    next: { revalidate: 3600 } // Revalidate every hour
+  });
+  if (!res.ok) {
+    throw new Error('Failed to fetch data');
+  }
+  return res.json();
+}
+
+export default async function DashboardPage() {
+  const projects = await getProjectData(); // Await the data call
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Welcome back!&lt;/h1&gt;
+      &lt;p&gt;Projects: {projects.length}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+        </code></pre>
+    </div>
+
+    <h2>2. Caching and Revalidation</h2>
+    <p>Next.js automatically extends the native Web **`fetch()`** API to offer powerful caching and revalidation strategies right where you fetch data.</p>
+
+    <h3>Automatic Caching:</h3>
+    <ul>
+        <li>By default, **Next.js caches the result of `fetch()` calls** for the duration of a build, acting like **Static Rendering** (caching forever).</li>
+        <li>**Duplicate `fetch()` calls** in different components with the same URL and options are **automatically deduplicated**.</li>
+    </ul>
+
+    <h3>Dynamic Data (Time-based Revalidation):</h3>
+    <p>Use the **`revalidate`** option to tell Next.js to check for new data after a specified time (seconds).</p>
+    <pre><code class="language-js">
+// Data will be cached for 60 seconds. After 60s, the next request triggers a revalidation.
+fetch('https://api.example.com/live-feed', { next: { revalidate: 60 } });
+    </code></pre>
+
+    <h3>Opting Out of Caching (Dynamic Rendering):</h3>
+    <p>Set the **`cache`** option to `no-store` to ensure the data is fetched on every request, forcing **Dynamic Rendering**.</p>
+    <pre><code class="language-js">
+// Data is always fresh (no cache)
+fetch('https://api.example.com/user-specific-data', { cache: 'no-store' });
+    </code></pre>
+
+    <h2>3. Data Fetching in Client Components</h2>
+    <p>Client Components are still necessary for fetching data based on user interaction, state changes, or browser-only APIs.</p>
+    <ul>
+        <li>Fetching is typically done using the **`useEffect` hook** combined with **`useState`** to manage the data.</li>
+        <li>For more complex client-side fetching, libraries like **SWR** or **React Query** are highly recommended, as they handle caching, revalidation, and synchronization automatically.</li>
+    </ul>
+
+    <h3>Example: Basic Client-Side Fetching</h3>
+    <pre><code class="language-tsx">
+// components/ClientData.tsx
+'use client'; 
+import { useState, useEffect } from 'react';
+
+export default function ClientData() {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    fetch('https://api.example.com/client-only')
+      .then(res => res.json())
+      .then(setData);
+  }, []); // Runs only once on mount
+
+  return &lt;p&gt;Client Data: {data ? data.message : 'Loading...'}&lt;/p&gt;;
+}
+    </code></pre>
+
+    <h2>4. Data Mutation with Server Actions</h2>
+    <p>Server Actions are a new feature that allows you to run asynchronous server-side code (mutations) directly from a Client Component without creating an API route.</p>
+
+    <h3>Syntax:</h3>
+    <p>Define an **`async` function** and mark it with **`'use server'`** to enable it as an action.</p>
+    <pre><code class="language-tsx">
+// app/actions.ts - A separate file for Server Actions
+'use server';
+import { revalidatePath } from 'next/cache';
+
+export async function createPost(formData: FormData) {
+  const title = formData.get('title');
+  // 1. Logic to save data to your database
+  await db.posts.insert({ title });
+
+  // 2. Clear the Next.js cache for the affected path to show the new data
+  revalidatePath('/blog');
+}
+    </code></pre>
+
+    <div class="note">
+        <strong>Best Practice:</strong> Use **Server Components** for fetching and **Server Actions** for mutation (POST, PUT, DELETE). This keeps most data logic on the server, which is secure and performant.
+    </div>
+
+</div>
+
+</body>
+</html>

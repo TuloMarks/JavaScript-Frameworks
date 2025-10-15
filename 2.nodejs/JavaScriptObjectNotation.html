@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Object Notation (JSON)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'json-blue': '#007BFF', 
+                        'parse-color': '#F5A623',
+                        'stringify-color': '#E24A4A',
+                        'highlight-gray': '#E5E7EB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for code blocks */
+        .code-block {
+            background-color: #2D2D2D; /* Dark background for code */
+            color: #ccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .code-block code {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .section-heading {
+            border-left: 5px solid #68A063; 
+            padding-left: 1rem;
+        }
+        .json-example {
+            border: 1px solid #ddd;
+            background-color: #FAFAFA;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            white-space: pre;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-node-dark text-white p-6 shadow-2xl">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-extrabold tracking-tight">
+                JavaScript Object Notation (JSON)
+            </h1>
+            <p class="text-sm opacity-90 mt-1">The universal data interchange format for Node.js APIs.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+
+            <!-- What is JSON -->
+            <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center">
+                <span class="p-2 mr-2 rounded-full bg-json-blue/30 text-json-blue">ℹ️</span> 1. JSON Fundamentals
+            </h2>
+            
+            <p class="text-gray-700 mb-4">
+                JSON is a lightweight data-interchange format. It is completely language-independent, making it ideal for communication between a Node.js server and any client (browser, mobile app, etc.).
+            </p>
+
+            <div class="p-4 bg-node-green/10 border-l-4 border-node-green text-gray-800 rounded-lg font-medium mb-6">
+                <span class="font-bold">Key Rules:</span> JSON data must follow strict rules:
+                <ul class="list-disc list-inside ml-4 mt-2">
+                    <li>Keys (property names) must be **double-quoted**.</li>
+                    <li>Values can be strings, numbers, objects, arrays, booleans, or `null`.</li>
+                    <li>No function definitions or comments are allowed.</li>
+                </ul>
+            </div>
+
+            <h3 class="text-xl font-semibold mb-3 section-heading">JSON Example (API Response)</h3>
+            <div class="json-example">
+                <span class="text-json-blue">{</span>
+                    <span class="text-red-500">"id"</span>: <span class="text-green-600">101</span>,
+                    <span class="text-red-500">"username"</span>: <span class="text-yellow-700">"user_alpha"</span>,
+                    <span class="text-red-500">"active"</span>: <span class="text-purple-600">true</span>,
+                    <span class="text-red-500">"roles"</span>: <span class="text-json-blue">[</span><span class="text-yellow-700">"admin"</span>, <span class="text-yellow-700">"editor"</span><span class="text-json-blue">]</span>
+                <span class="text-json-blue">}</span>
+            </div>
+            
+            <!-- Parsing -->
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800 flex items-center">
+                <span class="p-2 mr-2 rounded-full bg-parse-color/30 text-parse-color">⬇️</span> 2. Converting JSON String to JavaScript Object (`JSON.parse`)
+            </h2>
+
+            <p class="text-gray-700 mb-4">
+                When Node.js receives data (e.g., a request body from an HTTP client or content read from a `.json` file), it arrives as a plain string. To work with the data in your Node.js code, you must convert it into a native JavaScript object.
+            </p>
+
+            <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: Parsing Data</h3>
+            <pre class="code-block"><code>const jsonString = '{"product": "Laptop", "price": 1200.50, "in_stock": true}';
+
+try {
+    // Converts the JSON string into a usable JavaScript object
+    const jsObject = JSON.parse(jsonString); 
+
+    console.log(jsObject.product); // Output: Laptop
+    console.log(typeof jsObject);  // Output: object
+
+} catch (error) {
+    // Crucial for error handling: Parsing can fail if the string is invalid JSON
+    console.error("Failed to parse JSON:", error.message);
+}
+</code></pre>
+
+            <!-- Stringifying -->
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800 flex items-center">
+                <span class="p-2 mr-2 rounded-full bg-stringify-color/30 text-stringify-color">⬆️</span> 3. Converting JavaScript Object to JSON String (`JSON.stringify`)
+            </h2>
+
+            <p class="text-gray-700 mb-4">
+                Before Node.js sends data back to a client (as an API response) or saves it to a text file, the native JavaScript object must be converted back into a JSON string.
+            </p>
+            
+            <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: Stringifying Data</h3>
+            <pre class="code-block"><code>const userObject = { 
+    id: 42, 
+    status: 'Ready', 
+    last_login: new Date() // Note: Dates become strings in JSON
+};
+
+// Converts the JavaScript object into a JSON string
+const jsonOutput = JSON.stringify(userObject);
+
+console.log(jsonOutput); 
+// Output: {"id":42,"status":"Ready","last_login":"2025-10-14T07:55:00.000Z"} (approx)
+
+// The third argument (4) indents the JSON for readability (optional)
+const prettyJson = JSON.stringify(userObject, null, 4);
+console.log(prettyJson); 
+</code></pre>
+
+            <!-- Conclusion -->
+            <div class="mt-8 p-4 bg-gray-50 border-t-2 border-gray-300 rounded-lg">
+                <p class="font-bold text-lg mb-1 text-gray-800">Summary and Next Steps:</p>
+                <p class="text-gray-700">
+                    JSON is the standard format for exchanging data, and the built-in `JSON.parse()` and `JSON.stringify()` methods are used constantly in Node.js applications to convert data between network/file format (string) and application format (object).
+                </p>
+                <p class="text-gray-700 mt-2">
+                    To fully complete our reference on external tools and best practices, the final foundational topic we should cover is **NPM (Node Package Manager)**.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

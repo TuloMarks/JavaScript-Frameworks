@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js VS Code Setup Guide</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'vscode-blue': '#007ACC'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for code blocks */
+        .code-block {
+            background-color: #2D2D2D; /* Dark background for code */
+            color: #ccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .step-heading {
+            border-left: 5px solid #007ACC;
+            padding-left: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-vscode-blue text-white p-6 shadow-2xl">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-extrabold tracking-tight">
+                Node.js & VS Code Setup Guide
+            </h1>
+            <p class="text-sm opacity-90 mt-1">Get your development environment ready for web projects.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Prerequisites & Environment Setup</h2>
+
+            <!-- Step 1 -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 step-heading">Step 1: Install Node.js and VS Code</h3>
+                <ul class="list-disc ml-6 space-y-2 text-gray-700">
+                    <li>**Install Node.js:** Download the LTS installer from <a href="https://nodejs.org" target="_blank" class="text-vscode-blue hover:underline">nodejs.org</a>.</li>
+                    <li>**Install VS Code:** Download and install Visual Studio Code from <a href="https://code.visualstudio.com/" target="_blank" class="text-vscode-blue hover:underline">code.visualstudio.com</a>.</li>
+                    <li>**Verification:** Open your terminal (or VS Code's integrated terminal) and verify the installation:</li>
+                </ul>
+                <pre class="code-block"><code>node -v
+npm -v</code></pre>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 step-heading">Step 2: Create and Open the Project Folder</h3>
+                <ul class="list-disc ml-6 space-y-2 text-gray-700">
+                    <li>**Create a Folder:** On your computer, create a new folder (e.g., `my-web-project`).</li>
+                    <li>**Open in VS Code:**
+                        <ol class="list-decimal ml-6 mt-1">
+                            <li>Open VS Code.</li>
+                            <li>Go to **File > Open Folder** (or **Open...** on Mac) and select your new folder.</li>
+                        </ol>
+                    </li>
+                    <li>**Save the File:** Create a new file named `index.html` inside this folder and save your code there.</li>
+                </ul>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 step-heading">Step 3: Install the Live Server Extension (Crucial)</h3>
+                <p class="text-gray-700 mt-2 mb-3">The Live Server extension is necessary to view your static HTML page and automatically refresh the browser when you save changes.</p>
+                <ul class="list-disc ml-6 space-y-2 text-gray-700">
+                    <li>**Open Extensions:** Click on the **Extensions** icon in the sidebar (or press `Ctrl+Shift+X` / `Cmd+Shift+X`).</li>
+                    <li>**Search:** Type **"Live Server"** into the search bar.</li>
+                    <li>**Install:** Look for the extension published by **Ritwick Dey** and click the **Install** button.</li>
+                    <li></li>
+                </ul>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="mb-0">
+                <h3 class="text-xl font-semibold mb-3 step-heading">Step 4: Run Your Webpage</h3>
+                <ul class="list-disc ml-6 space-y-2 text-gray-700">
+                    <li>Make sure your `index.html` file is open in the main editor panel.</li>
+                    <li>Right-click anywhere in the file content.</li>
+                    <li>Select **"Open with Live Server"** from the context menu.</li>
+                </ul>
+                <p class="mt-4 p-4 bg-green-50 border-l-4 border-node-green text-gray-700 rounded-lg">
+                    A new browser tab will open displaying your page. Your development environment is now ready!
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

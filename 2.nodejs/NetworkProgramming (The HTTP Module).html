@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Programming (The HTTP Module)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'highlight-blue': '#4A90E2',
+                        'highlight-red': '#E24A4A',
+                        'highlight-gray': '#E5E7EB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for code blocks */
+        .code-block {
+            background-color: #2D2D2D; /* Dark background for code */
+            color: #ccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .code-block code {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .section-heading {
+            border-left: 5px solid #68A063; 
+            padding-left: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-node-dark text-white p-6 shadow-2xl">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-extrabold tracking-tight">
+                Network Programming (The HTTP Module)
+            </h1>
+            <p class="text-sm opacity-90 mt-1">Creating efficient web servers with Node.js.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">1. Introduction to the `http` Module</h2>
+            
+            <p class="text-gray-700 mb-4">
+                The built-in `http` module is Node.js's native way to create web servers (HTTP clients and servers). Since Node is asynchronous and non-blocking, a single server process can handle thousands of simultaneous connections efficiently via the Event Loop.
+            </p>
+
+            <div class="p-4 bg-node-green/10 border-l-4 border-node-green text-gray-800 rounded-lg font-medium mb-6">
+                <span class="font-bold">Core Function:</span> `http.createServer()` is used to instantiate a new server object. It accepts a single callback function that is executed every time a client connects.
+            </div>
+            
+            <p class="text-gray-700 mb-4">
+                When the callback is invoked, it receives two stream objects: `request` and `response`.
+            </p>
+
+
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800">2. Request and Response Streams</h2>
+
+            <p class="text-gray-700 mb-4">
+                In Node.js, the request and response objects are streams:
+            </p>
+
+            <!-- Stream Objects -->
+            <div class="mb-8 space-y-4">
+                <div class="p-4 bg-highlight-blue/10 rounded-lg border-l-4 border-highlight-blue">
+                    <h4 class="font-bold text-lg">Request Object (`req` or `request`) - Readable Stream</h4>
+                    <p class="text-gray-700">Contains client information (URL, headers, HTTP method). It is a **Readable Stream** if the client sends a body (e.g., in a POST request), allowing you to stream data chunks.</p>
+                </div>
+                <div class="p-4 bg-highlight-red/10 rounded-lg border-l-4 border-highlight-red">
+                    <h4 class="font-bold text-lg">Response Object (`res` or `response`) - Writable Stream</h4>
+                    <p class="text-gray-700">Used to send data and headers back to the client. It is a **Writable Stream**. You must call `res.end()` to signal that all response headers and body have been sent.</p>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800">3. Creating a Basic HTTP Server</h2>
+            
+            <p class="text-gray-700 mb-3">
+                This sets up a server that listens on port 3000 and responds with "Hello World!" for every incoming request.
+            </p>
+
+            <!-- Server Example -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: `basic_server.js`</h3>
+                
+                <p class="text-gray-700 mb-3">
+                    To run this, save it as `basic_server.js` and execute in your terminal: `node basic_server.js`
+                </p>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Code Example: `basic_server.js`</p>
+                <pre class="code-block"><code>// basic_server.js
+
+const http = require('http');
+const PORT = 3000;
+
+const server = http.createServer((req, res) => {
+    res.writeHead(200, {'Content-Type': 'text/plain'});
+    res.write('Hello World!'); 
+    res.end();
+});
+
+server.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}/`);
+});
+</code></pre>
+            </div>
+            
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800">4. Implementing Basic Routing</h2>
+            
+            <p class="text-gray-700 mb-3">
+                To handle different paths and HTTP methods (GET, POST, etc.), you must inspect the `req.url` and `req.method` properties of the request object.
+            </p>
+
+            <!-- Routing Example -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: `routing_server.js`</h3>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Code Example: `routing_server.js`</p>
+                <pre class="code-block"><code>// routing_server.js
+
+const http = require('http');
+const server = http.createServer((req, res) => {
+    const url = req.url;
+    const method = req.method;
+
+    if (url === '/') {
+        // Handle root path
+        res.writeHead(200, {'Content-Type': 'text/html'});
+        res.end('<h1>Welcome to the Home Page!</h1>');
+    } else if (url === '/users' && method === 'GET') {
+        // Handle GET request to /users
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ users: ['Alice', 'Bob', 'Charlie'] }));
+    } else {
+        // Handle 404 Not Found
+        res.writeHead(404, {'Content-Type': 'text/plain'});
+        res.end('404 Not Found');
+    }
+});
+
+server.listen(4000, () => {
+    console.log('Server running with basic routing on port 4000');
+});
+</code></pre>
+            </div>
+
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800">5. Handling Request Body (POST Data)</h2>
+            
+            <p class="text-gray-700 mb-3">
+                When a client sends data (like form submission or JSON) via a POST or PUT request, you must collect it using the request object (a Readable Stream). The data arrives in chunks (Buffers).
+            </p>
+            <div class="p-4 bg-highlight-red/10 border-l-4 border-highlight-red text-gray-800 rounded-lg font-medium mb-6">
+                <span class="font-bold">Stream Events:</span> We listen for the <code class="text-sm">data</code> event to collect chunks and the <code class="text-sm">end</code> event to signal the completion, where we concatenate the Buffers.
+            </div>
+
+            <!-- POST Data Example -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: `post_handler.js`</h3>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Code Example: `post_handler.js`</p>
+                <pre class="code-block"><code>// post_handler.js
+
+const http = require('http');
+
+const server = http.createServer((req, res) => {
+    if (req.url === '/submit' && req.method === 'POST') {
+        let body = []; // Array to hold Buffer chunks
+        
+        // 1. Data event: called when a chunk of data is received
+        req.on('data', (chunk) => {
+            body.push(chunk);
+        });
+
+        // 2. End event: called when all data has been received
+        req.on('end', () => {
+            // Concatenate all Buffer chunks into one large Buffer
+            const fullBody = Buffer.concat(body).toString();
+            
+            // Assuming data is URL-encoded or JSON, process it here
+            console.log('Received data:', fullBody);
+
+            res.writeHead(200, {'Content-Type': 'text/plain'});
+            res.end('Data received successfully!');
+        });
+    } else {
+        res.writeHead(404, {'Content-Type': 'text/plain'});
+        res.end('Route Not Found');
+    }
+});
+
+server.listen(5000);
+</code></pre>
+            </div>
+
+            <!-- Conclusion -->
+            <div class="mt-8 p-4 bg-gray-50 border-t-2 border-gray-300 rounded-lg">
+                <p class="font-bold text-lg mb-1 text-gray-800">Summary and Next Steps:</p>
+                <p class="text-gray-700">
+                    Handling HTTP requests by manually checking URLs, methods, and aggregating stream chunks is what core Node.js requires. Because this is verbose, most developers use web frameworks like **Express.js** to handle these steps automatically. We could explore the `path` or `url` module next, or dive into **External Dependencies and NPM** to see how Express makes life easier!
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

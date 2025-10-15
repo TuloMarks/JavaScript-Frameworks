@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next.js App Router: State Management Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+            border-left: 5px solid #007bff;
+            padding-left: 12px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #495057;
+            margin-top: 20px;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c92c2c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+        ul {
+            list-style: disc;
+            margin-left: 20px;
+        }
+        .note {
+            background-color: #f0f8ff;
+            border-left: 5px solid #1e90ff;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚛️ Next.js App Router: State Management Guide</h1>
+    <p>In the App Router, state management is split between stateless **Server Components** and interactive **Client Components**. The goal is to minimize client-side state by leveraging server capabilities.</p>
+
+    <h2>1. Local State (Client Components Only)</h2>
+    <p>For small, contained UI interactions, use standard React hooks inside a component marked with <code>'use client';</code>.</p>
+
+    <ul>
+        <li>**Tools:** **`useState`**, **`useReducer`**.</li>
+        <li>**Use Case:** Form input values, local visibility toggles (dropdowns), single-component counters.</li>
+    </ul>
+
+    <h3>Example: Counter Button</h3>
+    <pre><code class="language-tsx">
+// components/CounterButton.tsx
+'use client'; // Required for client hooks
+import { useState } from 'react';
+
+export default function CounterButton() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;button onClick={() =&gt; setCount(count + 1)} className="bg-blue-500"&gt;
+      Clicked {count} times
+    &lt;/button&gt;
+  );
+}
+    </code></pre>
+
+    <h2>2. Global State (Context, Redux, Zustand)</h2>
+    <p>For state shared across many components (e.g., user session, theme, shopping cart), you must define the provider in a Client Component and place it high in the component tree.</p>
+    
+    <h3>The Client Provider Pattern</h3>
+    <p>Global state libraries must be instantiated in a file marked <code>'use client';</code>. This Client Provider is then imported and used within your root **Server Layout** (`app/layout.tsx`).</p>
+
+    <pre><code class="language-tsx">
+// providers/ThemeProvider.tsx (Client Component)
+'use client';
+import { createContext, useState, useContext } from 'react';
+
+const ThemeContext = createContext(null);
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+  return (
+    &lt;ThemeContext.Provider value={{ theme, setTheme }}&gt;
+      {children}
+    &lt;/ThemeContext.Provider&gt;
+  );
+}
+    </code></pre>
+    <pre><code class="language-tsx">
+// app/layout.tsx (Server Component)
+import { ThemeProvider } from '../providers/ThemeProvider';
+
+export default function RootLayout({ children }) {
+  return (
+    &lt;html&gt;
+      &lt;body&gt;
+        &lt;ThemeProvider&gt; 
+          {children} &lt;!-- All children have access to the global state --&gt;
+        &lt;/ThemeProvider&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}
+    </code></pre>
+
+    <h2>3. Server-Driven State (Data State)</h2>
+    <p>The most performant approach is to treat application data as **server-controlled state** by relying on Server Components, caching, and explicit revalidation.</p>
+
+    <ul>
+        <li>**Management Tool:** **`fetch()`** and **Server Actions** combined with **`revalidatePath()`** or **`router.refresh()`**.</li>
+        <li>**Principle:** Server Components fetch and pass data down as props. Client-side mutation is handled by calling a Server Action, which updates the backend and invalidates the cache, forcing the affected components to re-render with fresh data.</li>
+    </ul>
+
+    <h3>Data State Management Summary</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Action</th>
+                <th>Location</th>
+                <th>Tool</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>**Read/Display Data**</td>
+                <td>Server Component (`page.tsx`)</td>
+                <td>`async` function + `await fetch()`</td>
+            </tr>
+            <tr>
+                <td>**Mutate Data** (Write/Update)</td>
+                <td>Server Action (`actions.ts`)</td>
+                <td>`'use server';` function</td>
+            </tr>
+            <tr>
+                <td>**Update UI after Mutation**</td>
+                <td>Server Action or Client Component</td>
+                <td>`revalidatePath()` (Server) or `router.refresh()` (Client)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>4. Specialized Libraries for Data State</h2>
+    <p>For complex asynchronous data fetching (e.g., polling, error handling, retries), specialized libraries abstract the complexities of client-side data state.</p>
+
+    <ul>
+        <li>**SWR / React Query:** Highly recommended for fetching from API endpoints in Client Components. They manage caching and background revalidation automatically, reducing the need for custom `useState`/`useEffect` logic.</li>
+        <li>**Zustand / Jotai:** Lightweight state managers that are easier to integrate than Redux for medium-scale global state needs.</li>
+    </ul>
+
+    <div class="note">
+        **Best Practice:** Use **Server Components** for 90% of your data and only move to **Client Components** with state/context when you absolutely require browser interactivity (event handlers, effects, or hooks).
+    </div>
+
+</div>
+
+</body>
+</html>

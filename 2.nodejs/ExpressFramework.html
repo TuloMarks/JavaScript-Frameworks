@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Express Framework</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'node-green': '#68A063',
+                        'node-dark': '#303030',
+                        'express-purple': '#68A063', /* Reusing Node Green for theme consistency */
+                        'highlight-blue': '#4A90E2',
+                        'highlight-red': '#E24A4A',
+                        'highlight-gray': '#E5E7EB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for code blocks */
+        .code-block {
+            background-color: #2D2D2D; /* Dark background for code */
+            color: #ccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .code-block code {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .section-heading {
+            border-left: 5px solid #68A063; 
+            padding-left: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-node-dark text-white p-6 shadow-2xl">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-extrabold tracking-tight">
+                The Express Framework
+            </h1>
+            <p class="text-sm opacity-90 mt-1">Node.js's minimal, flexible, and fast web application framework.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-gray-200">
+
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">1. Why Express.js?</h2>
+            
+            <p class="text-gray-700 mb-4">
+                Express.js is the de facto standard framework for building web servers with Node.js. While the core `http` module is powerful, Express provides a robust layer of features that abstract away the manual complexities of HTTP handling.
+            </p>
+
+            <div class="p-4 bg-express-purple/10 border-l-4 border-express-purple text-gray-800 rounded-lg font-medium mb-6">
+                <span class="font-bold">Key Advantages:</span> Express simplifies:
+                <ul class="list-disc list-inside ml-4 mt-2">
+                    <li>**Routing:** Defining routes based on URL and HTTP method.</li>
+                    <li>**Middleware:** Executing functions sequentially on requests.</li>
+                    <li>**Body Parsing:** Automatically handling JSON and form data.</li>
+                    <li>**View System:** Integrating template engines for dynamic HTML.</li>
+                </ul>
+            </div>
+
+
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800">2. Basic Express Setup</h2>
+
+            <p class="text-gray-700 mb-4">
+                Since Express is an external dependency, you must first initialize your Node.js project and install it using NPM.
+            </p>
+
+            <!-- Setup Instructions -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 section-heading">Terminal Setup</h3>
+                <pre class="code-block"><code># Initialize the Node project (creates package.json)
+npm init -y
+
+# Install Express and save it as a dependency
+npm install express</code></pre>
+            </div>
+
+            <!-- Basic Server Example -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: `express_server.js`</h3>
+                
+                <p class="text-gray-700 mb-3">
+                    This example shows how Express handles the setup and routing in a few lines.
+                </p>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Code Example: `express_server.js`</p>
+                <pre class="code-block"><code>// express_server.js
+
+const express = require('express');
+const app = express();
+const PORT = 3000;
+
+// 1. Define a simple GET route for the root path ('/')
+app.get('/', (req, res) => {
+    // Express automatically handles setting the status (200) and content-type.
+    // res.send() can take a string, Buffer, or JSON object.
+    res.send('Welcome to the Express Server!');
+});
+
+// 2. Define a GET route with a URL parameter
+app.get('/users/:id', (req, res) => {
+    const userId = req.params.id;
+    res.send(`User ID requested: ${userId}`);
+});
+
+// 3. Start the server
+app.listen(PORT, () => {
+    console.log(`Express server running on port ${PORT}`);
+});
+</code></pre>
+            </div>
+            
+            <h2 class="text-2xl font-bold mt-12 mb-6 text-gray-800">3. The Power of Middleware</h2>
+            
+            <p class="text-gray-700 mb-3">
+                Middleware functions are functions that have access to the request object (`req`), the response object (`res`), and the next middleware function in the application’s request-response cycle (`next`).
+            </p>
+
+            <div class="p-4 bg-highlight-blue/10 border-l-4 border-highlight-blue text-gray-800 rounded-lg font-medium mb-6">
+                <span class="font-bold">Common Middleware Use Cases:</span> Logging, Authentication, Data Validation, and Static File Serving.
+            </div>
+
+            <!-- Middleware Example -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-3 section-heading">Code Example: Custom Logger and Body Parser</h3>
+
+                <p class="text-lg font-medium text-gray-800 mt-4 mb-2">Code Example: `middleware_example.js`</p>
+                <pre class="code-block"><code>// middleware_example.js
+
+const express = require('express');
+const app = express();
+
+// A. Custom Logger Middleware
+const logger = (req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+    next(); // Pass control to the next handler/middleware
+};
+
+// B. Built-in Body Parsing Middleware
+// This is required to read JSON data from POST requests automatically.
+app.use(express.json());
+
+// Apply the custom logger to ALL routes
+app.use(logger); 
+
+// Route that handles a POST request and reads the body automatically
+app.post('/api/data', (req, res) => {
+    // Thanks to app.use(express.json()), req.body is already a JavaScript object!
+    console.log('Received JSON Body:', req.body);
+    res.json({ message: 'Data received!', data: req.body });
+});
+
+app.listen(4000);
+</code></pre>
+            </div>
+
+            <!-- Conclusion -->
+            <div class="mt-8 p-4 bg-gray-50 border-t-2 border-gray-300 rounded-lg">
+                <p class="font-bold text-lg mb-1 text-gray-800">Summary and Next Steps:</p>
+                <p class="text-gray-700">
+                    Express drastically reduces boilerplate code. The next logical step is learning **NPM (Node Package Manager)**, as Express is an external package and you need to understand how to manage dependencies for any real-world project.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>
